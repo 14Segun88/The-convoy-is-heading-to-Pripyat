@@ -1,0 +1,35 @@
+# PyTorch + TorchVision with CUDA 12.6 (GTX 1650):
+# pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cu126
+torch>=2.6.0
+torchvision>=0.21.0
+
+# Detection (Stage 2)
+ultralytics>=8.3.0
+
+# Reinforcement Learning
+gymnasium>=1.0.0
+stable-baselines3>=2.6.0
+tensorboard>=2.18.0
+
+# Vision & Screen Capture
+opencv-python>=4.10.0
+mss>=10.0.0
+pillow>=11.0.0
+numpy>=2.0.0
+
+# Input Emulation (Windows + Virtual Xbox 360 Gamepad)
+# Note: set $env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL="true" for non-interactive pip install of vgamepad,
+# then install ViGEmBusSetup_x64.msi manually if the ViGEmBus service is not yet installed.
+vgamepad>=0.2.0
+pydirectinput>=1.0.4
+pynput>=1.7.7
+pywin32>=308
+
+# Config, CLI & Visualization
+pyyaml>=6.0.2
+matplotlib>=3.9.0
+tqdm>=4.66.0
+rich>=13.9.0
+
+# Testing
+pytest>=8.3.0

@@ -1,0 +1,20 @@
+path: ../data/yolo_dataset
+train: images/train
+val: images/val
+
+nc: 14
+names:
+  0: soldier
+  1: vehicle
+  2: btr
+  3: boat
+  4: quad_moto
+  5: reb
+  6: air_defense
+  7: road
+  8: landmark_crane
+  9: landmark_tank
+  10: landmark_lighthouse
+  11: building
+  12: pole
+  13: pier

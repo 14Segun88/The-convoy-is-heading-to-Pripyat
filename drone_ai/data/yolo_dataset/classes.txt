@@ -1,0 +1,14 @@
+soldier
+vehicle
+btr
+boat
+quad_moto
+reb
+air_defense
+road
+landmark_crane
+landmark_tank
+landmark_lighthouse
+building
+pole
+pier

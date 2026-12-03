@@ -1,0 +1,528 @@
+{
+  "map_id": "base_er_01",
+  "map_name": "Полигон Принцессы",
+  "counts": {
+    "total_objects": 38,
+    "military_count": 24,
+    "civilian_count": 14,
+    "required_actors_count": 7,
+    "by_type": {
+      "Body Truck 04": 3,
+      "BMP3": 4,
+      "Soldier": 10,
+      "UAZ": 4,
+      "Enduro": 3,
+      "SM_Cylinder": 2,
+      "ATV": 3,
+      "Examplehouse": 3,
+      "Dumpster 02": 2,
+      "Building 01": 4
+    },
+    "by_yolo_class": {
+      "vehicle": 7,
+      "btr": 4,
+      "soldier": 10,
+      "quad_moto": 6,
+      "landmark_tank": 2,
+      "building": 9
+    }
+  },
+  "objects": [
+    {
+      "name": "Body Truck 04",
+      "key": "596737E0497CD859AE23C793ED97B86A",
+      "category": "civilian",
+      "yolo_class": "vehicle",
+      "side": "left",
+      "location": {
+        "x": 620.0,
+        "y": 750.0,
+        "z": 170.88
+      },
+      "yaw": 10.0
+    },
+    {
+      "name": "BMP3",
+      "key": "BMP3",
+      "category": "military",
+      "yolo_class": "btr",
+      "side": "right",
+      "location": {
+        "x": -1050.0,
+        "y": 1050.0,
+        "z": 158.49
+      },
+      "yaw": 15.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "right",
+      "location": {
+        "x": -820.0,
+        "y": 1300.0,
+        "z": 154.21
+      },
+      "yaw": -110.0
+    },
+    {
+      "name": "UAZ",
+      "key": "UAZ",
+      "category": "military",
+      "yolo_class": "vehicle",
+      "side": "left",
+      "location": {
+        "x": 720.0,
+        "y": 1500.0,
+        "z": 151.19
+      },
+      "yaw": 35.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "left",
+      "location": {
+        "x": 560.0,
+        "y": 1720.0,
+        "z": 147.86
+      },
+      "yaw": 180.0
+    },
+    {
+      "name": "Enduro",
+      "key": "Enduro",
+      "category": "military",
+      "yolo_class": "quad_moto",
+      "side": "right",
+      "location": {
+        "x": -620.0,
+        "y": 1750.0,
+        "z": 147.41
+      },
+      "yaw": 20.0
+    },
+    {
+      "name": "SM_Cylinder",
+      "key": "21E819034C5648885C82C48D3572FEB6",
+      "category": "civilian",
+      "yolo_class": "landmark_tank",
+      "side": "right",
+      "location": {
+        "x": -1350.0,
+        "y": 2050.0,
+        "z": 142.87
+      },
+      "yaw": 0.0
+    },
+    {
+      "name": "ATV",
+      "key": "ATV",
+      "category": "military",
+      "yolo_class": "quad_moto",
+      "side": "left",
+      "location": {
+        "x": 680.0,
+        "y": 2050.0,
+        "z": 142.87
+      },
+      "yaw": 50.0
+    },
+    {
+      "name": "Examplehouse",
+      "key": "F9B4A1C048A658854911389EA9B2AF31",
+      "category": "civilian",
+      "yolo_class": "building",
+      "side": "right",
+      "location": {
+        "x": -1750.0,
+        "y": 2400.0,
+        "z": 137.58
+      },
+      "yaw": 15.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "right",
+      "location": {
+        "x": -580.0,
+        "y": 2500.0,
+        "z": 136.07
+      },
+      "yaw": 135.0
+    },
+    {
+      "name": "Dumpster 02",
+      "key": "90A25B2948C824B0A7B4FC82E640B5D3",
+      "category": "civilian",
+      "yolo_class": "building",
+      "side": "right",
+      "location": {
+        "x": -1250.0,
+        "y": 2700.0,
+        "z": 130.36
+      },
+      "yaw": 90.0
+    },
+    {
+      "name": "BMP3",
+      "key": "BMP3",
+      "category": "military",
+      "yolo_class": "btr",
+      "side": "left",
+      "location": {
+        "x": 750.0,
+        "y": 2750.0,
+        "z": 128.45
+      },
+      "yaw": 115.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "left",
+      "location": {
+        "x": 550.0,
+        "y": 3000.0,
+        "z": 118.89
+      },
+      "yaw": -70.0
+    },
+    {
+      "name": "Building 01",
+      "key": "5B729D6B4C895F87EF4BF78EDBF7D7FB",
+      "category": "civilian",
+      "yolo_class": "building",
+      "side": "right",
+      "location": {
+        "x": -1050.0,
+        "y": 3150.0,
+        "z": 113.16
+      },
+      "yaw": 0.0
+    },
+    {
+      "name": "UAZ",
+      "key": "UAZ",
+      "category": "military",
+      "yolo_class": "vehicle",
+      "side": "left",
+      "location": {
+        "x": 740.0,
+        "y": 3400.0,
+        "z": 101.92
+      },
+      "yaw": 145.0
+    },
+    {
+      "name": "Body Truck 04",
+      "key": "596737E0497CD859AE23C793ED97B86A",
+      "category": "civilian",
+      "yolo_class": "vehicle",
+      "side": "right",
+      "location": {
+        "x": -1700.0,
+        "y": 3450.0,
+        "z": 99.51
+      },
+      "yaw": -30.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "right",
+      "location": {
+        "x": -760.0,
+        "y": 3550.0,
+        "z": 94.7
+      },
+      "yaw": 45.0
+    },
+    {
+      "name": "ATV",
+      "key": "ATV",
+      "category": "military",
+      "yolo_class": "quad_moto",
+      "side": "right",
+      "location": {
+        "x": -680.0,
+        "y": 3900.0,
+        "z": 77.85
+      },
+      "yaw": 165.0
+    },
+    {
+      "name": "Building 01",
+      "key": "5B729D6B4C895F87EF4BF78EDBF7D7FB",
+      "category": "civilian",
+      "yolo_class": "building",
+      "side": "left",
+      "location": {
+        "x": 880.0,
+        "y": 4350.0,
+        "z": 61.04
+      },
+      "yaw": 90.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "left",
+      "location": {
+        "x": 540.0,
+        "y": 4300.0,
+        "z": 62.51
+      },
+      "yaw": -150.0
+    },
+    {
+      "name": "UAZ",
+      "key": "UAZ",
+      "category": "military",
+      "yolo_class": "vehicle",
+      "side": "right",
+      "location": {
+        "x": -1200.0,
+        "y": 4450.0,
+        "z": 58.09
+      },
+      "yaw": -85.0
+    },
+    {
+      "name": "Enduro",
+      "key": "Enduro",
+      "category": "military",
+      "yolo_class": "quad_moto",
+      "side": "left",
+      "location": {
+        "x": 650.0,
+        "y": 4900.0,
+        "z": 44.84
+      },
+      "yaw": 130.0
+    },
+    {
+      "name": "Examplehouse",
+      "key": "F9B4A1C048A658854911389EA9B2AF31",
+      "category": "civilian",
+      "yolo_class": "building",
+      "side": "right",
+      "location": {
+        "x": -1600.0,
+        "y": 4850.0,
+        "z": 46.31
+      },
+      "yaw": -45.0
+    },
+    {
+      "name": "Dumpster 02",
+      "key": "90A25B2948C824B0A7B4FC82E640B5D3",
+      "category": "civilian",
+      "yolo_class": "building",
+      "side": "right",
+      "location": {
+        "x": -1150.0,
+        "y": 5050.0,
+        "z": 40.4
+      },
+      "yaw": 0.0
+    },
+    {
+      "name": "SM_Cylinder",
+      "key": "21E819034C5648885C82C48D3572FEB6",
+      "category": "civilian",
+      "yolo_class": "landmark_tank",
+      "side": "left",
+      "location": {
+        "x": 1050.0,
+        "y": 5150.0,
+        "z": 37.29
+      },
+      "yaw": 45.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "right",
+      "location": {
+        "x": -620.0,
+        "y": 5150.0,
+        "z": 37.29
+      },
+      "yaw": 75.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "right",
+      "location": {
+        "x": -820.0,
+        "y": 5250.0,
+        "z": 34.18
+      },
+      "yaw": -30.0
+    },
+    {
+      "name": "BMP3",
+      "key": "BMP3",
+      "category": "military",
+      "yolo_class": "btr",
+      "side": "right",
+      "location": {
+        "x": -1150.0,
+        "y": 5600.0,
+        "z": 23.3
+      },
+      "yaw": -65.0
+    },
+    {
+      "name": "Building 01",
+      "key": "5B729D6B4C895F87EF4BF78EDBF7D7FB",
+      "category": "civilian",
+      "yolo_class": "building",
+      "side": "left",
+      "location": {
+        "x": 980.0,
+        "y": 5750.0,
+        "z": 18.63
+      },
+      "yaw": 180.0
+    },
+    {
+      "name": "Body Truck 04",
+      "key": "596737E0497CD859AE23C793ED97B86A",
+      "category": "civilian",
+      "yolo_class": "vehicle",
+      "side": "left",
+      "location": {
+        "x": 650.0,
+        "y": 6200.0,
+        "z": 4.64
+      },
+      "yaw": -120.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "left",
+      "location": {
+        "x": 480.0,
+        "y": 6050.0,
+        "z": 9.31
+      },
+      "yaw": 10.0
+    },
+    {
+      "name": "UAZ",
+      "key": "UAZ",
+      "category": "military",
+      "yolo_class": "vehicle",
+      "side": "right",
+      "location": {
+        "x": -720.0,
+        "y": 6250.0,
+        "z": 3.09
+      },
+      "yaw": 210.0
+    },
+    {
+      "name": "Enduro",
+      "key": "Enduro",
+      "category": "military",
+      "yolo_class": "quad_moto",
+      "side": "right",
+      "location": {
+        "x": -1350.0,
+        "y": 6300.0,
+        "z": 1.53
+      },
+      "yaw": -45.0
+    },
+    {
+      "name": "Building 01",
+      "key": "5B729D6B4C895F87EF4BF78EDBF7D7FB",
+      "category": "civilian",
+      "yolo_class": "building",
+      "side": "left",
+      "location": {
+        "x": 1020.0,
+        "y": 6650.0,
+        "z": -7.62
+      },
+      "yaw": -90.0
+    },
+    {
+      "name": "Soldier",
+      "key": "Soldier",
+      "category": "military",
+      "yolo_class": "soldier",
+      "side": "left",
+      "location": {
+        "x": 580.0,
+        "y": 6800.0,
+        "z": -10.25
+      },
+      "yaw": -90.0
+    },
+    {
+      "name": "ATV",
+      "key": "ATV",
+      "category": "military",
+      "yolo_class": "quad_moto",
+      "side": "left",
+      "location": {
+        "x": 720.0,
+        "y": 7100.0,
+        "z": -15.49
+      },
+      "yaw": -110.0
+    },
+    {
+      "name": "Examplehouse",
+      "key": "F9B4A1C048A658854911389EA9B2AF31",
+      "category": "civilian",
+      "yolo_class": "building",
+      "side": "right",
+      "location": {
+        "x": -1800.0,
+        "y": 6950.0,
+        "z": -12.87
+      },
+      "yaw": 160.0
+    },
+    {
+      "name": "BMP3",
+      "key": "BMP3",
+      "category": "military",
+      "yolo_class": "btr",
+      "side": "right",
+      "location": {
+        "x": -750.0,
+        "y": 7000.0,
+        "z": -13.75
+      },
+      "yaw": 195.0
+    }
+  ],
+  "map_dir": "C:\\Users\\123\\AppData\\Local\\FPVKamikazeDrone\\Saved\\SaveGames\\MapEditor\\778571204FDE376842EC96B4A42CC07D",
+  "backup_dir": "C:\\Users\\123\\Desktop\\Наталья проф\\drone_ai\\data\\map_backups\\778571204FDE376842EC96B4A42CC07D_orig"
+}

@@ -1,0 +1,1 @@
+# Ignore raw Blender .blend sources inside Godot asset scanner; Godot imports assets/models/*.glb
