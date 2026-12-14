@@ -109,12 +109,17 @@ class KamikazeHomingController:
         max_lost_frames: int = 8,
         lock_stickiness_px: float = 90.0,
         max_lost_s: float = 0.85,
+        boat_aim_rel_xy: Tuple[float, float] = (0.50, 0.28),
     ) -> None:
         self.outdoor_profile = outdoor_profile
         self.indoor_profile = indoor_profile
         self.max_lost_frames = int(max_lost_frames)
         self.lock_stickiness_px = float(lock_stickiness_px)
         self.max_lost_s = max(0.15, float(max_lost_s))
+        self.boat_aim_rel_xy: Tuple[float, float] = (
+            _clamp(float(boat_aim_rel_xy[0]), 0.10, 0.90),
+            _clamp(float(boat_aim_rel_xy[1]), 0.10, 0.90),
+        )
 
         self._prev_error: Tuple[float, float] = (0.0, 0.0)
         self._has_prev_error: bool = False
@@ -181,6 +186,18 @@ class KamikazeHomingController:
         self._sim_time_s = 0.0
         self._inflight_pitch = []
         self._last_tti_s = None
+
+    def notify_target_switch(self, new_class: Optional[str] = None) -> None:
+        """Reset derivative/integrator state for a bumpless target upgrade (e.g. boat -> soldier)."""
+        self._locked_class = str(new_class).strip().lower() if new_class else None
+        self._locked_center = None
+        self._locked_bbox = None
+        self._locked_vel_px = (0.0, 0.0)
+        self._has_prev_error = False
+        self._last_error_vel = (0.0, 0.0)
+        self._acro_yaw_int = 0.0
+        self._smooth_foe_ref = (0.0, 0.0)
+        self._inflight_pitch = []
 
     def record_sent_mouse_pitch(
         self,
@@ -514,14 +531,23 @@ class KamikazeHomingController:
 
         cx, cy = (float(target["center"][0]), float(target["center"][1]))
         bbox_raw = target.get("bbox")
+        aim_x = cx
         aim_y = cy
         tgt_h_norm = 0.0
         if bbox_raw is not None:
             bx1, by1, bx2, by2 = (float(v) for v in bbox_raw)
             self._locked_bbox = (bx1, by1, bx2, by2)
-            # Aim at pure geometric target center so moving targets suffer no downward bias
+            # Aim at configurable boat deck point (default bow-center, stern for Zone 2) or geometric center
             if zone == "outdoor":
-                aim_y = by1 + 0.50 * max(0.0, by2 - by1)
+                cls_l = str(target.get("class_name", "")).strip().lower()
+                if cls_l == "boat":
+                    if abs(self.boat_aim_rel_xy[0] - 0.50) > 1e-6:
+                        aim_x = bx1 + self.boat_aim_rel_xy[0] * max(0.0, bx2 - bx1)
+                    aim_y = by1 + self.boat_aim_rel_xy[1] * max(0.0, by2 - by1)
+                elif cls_l == "soldier":
+                    aim_y = by1 + 0.65 * max(0.0, by2 - by1)
+                else:
+                    aim_y = by1 + 0.50 * max(0.0, by2 - by1)
             tgt_w_norm = max(0.0, (bx2 - bx1) / float(frame_w))
             tgt_h_norm = max(0.0, (by2 - by1) / float(frame_h))
             yaw_deadband = _clamp(0.28 * tgt_w_norm, 0.014, 0.036)
@@ -531,7 +557,19 @@ class KamikazeHomingController:
             yaw_deadband = 0.024
             pitch_deadband = 0.024
 
-        if self._locked_center is not None and self._lost_frames == 0:
+        new_cls = str(target.get("class_name", "")).strip().lower() or None
+        cls_switched = bool(
+            self._locked_class is not None and new_cls is not None and new_cls != self._locked_class
+        )
+        if cls_switched:
+            self._has_prev_error = False
+            self._last_error_vel = (0.0, 0.0)
+            self._locked_vel_px = (0.0, 0.0)
+            self._acro_yaw_int = 0.0
+            self._smooth_foe_ref = (0.0, 0.0)
+            self._inflight_pitch = []
+
+        if (not cls_switched) and self._locked_center is not None and self._lost_frames == 0:
             vx = _clamp((cx - self._locked_center[0]) / safe_dt, -500.0, 500.0)
             vy = _clamp((cy - self._locked_center[1]) / safe_dt, -500.0, 500.0)
             self._locked_vel_px = (
@@ -542,7 +580,7 @@ class KamikazeHomingController:
             self._locked_vel_px = (0.0, 0.0)
 
         self._locked_center = (cx, cy)
-        self._locked_class = str(target.get("class_name", "")).strip().lower() or None
+        self._locked_class = new_cls
         self._lost_frames = 0
         self._lost_s = 0.0
 
@@ -550,9 +588,10 @@ class KamikazeHomingController:
         # slight upward crosshair offset at horizon cruise converges cleanly onto hull center at close range.
         # Compute derivatives from raw target motion so FOE toggling never injects derivative spikes.
         approach_fade = _clamp(1.0 - max(0.0, tgt_h_norm - 0.09) / 0.11, 0.25, 1.0)
+        close_fade = _clamp(1.0 - max(0.0, tgt_h_norm - 0.22) / 0.18, 0.0, 1.0)
         uptilt_y = (
             _clamp(float(base_ref_y) * approach_fade, -0.15, 0.10)
-            if (zone == "outdoor" and base_ref_y != 0.0)
+            if (zone == "outdoor" and base_ref_y != 0.0 and new_cls != "soldier")
             else 0.0
         )
         raw_ref_x = _clamp(0.50 * float(foe_norm[0]), -0.15, 0.15) if foe_norm is not None else 0.0
@@ -560,7 +599,7 @@ class KamikazeHomingController:
             _clamp(0.70 * float(foe_norm[1]), -0.16, 0.16)
             if foe_norm is not None
             else uptilt_y
-        )
+        ) * close_fade
         if self._has_prev_error:
             ref_alpha = min(1.0, safe_dt / 0.25) * 0.35
             ref_x = (1.0 - ref_alpha) * self._smooth_foe_ref[0] + ref_alpha * raw_ref_x
@@ -570,7 +609,7 @@ class KamikazeHomingController:
             ref_y = raw_ref_y
         self._smooth_foe_ref = (ref_x, ref_y)
 
-        tx_n = (cx - frame_w * 0.5) / max(1.0, frame_w * 0.5)
+        tx_n = (aim_x - frame_w * 0.5) / max(1.0, frame_w * 0.5)
         ty_n = (aim_y - frame_h * 0.5) / max(1.0, frame_h * 0.5)
         ex = tx_n - ref_x
         ey = ty_n - ref_y
@@ -602,28 +641,37 @@ class KamikazeHomingController:
                 self._acro_yaw_int = 0.0
             self._acro_yaw_int = _clamp(self._acro_yaw_int + ex_pred * min(0.20, safe_dt), -0.25, 0.25)
 
+        is_outdoor_soldier = bool(zone == "outdoor" and new_cls == "soldier")
         fine_bank_only = bool(roll_deg is not None and zone == "outdoor" and abs(ex_pred) < 0.045)
         if fine_bank_only or (abs(ex_pred) < yaw_deadband and abs(dex) < 0.30):
             yaw = 0.0
             self._acro_yaw_phase = 0.0
         else:
-            u_yaw = 1.45 * ex_pred + 0.28 * dex + 0.30 * self._acro_yaw_int
+            u_yaw = (
+                (1.15 * ex_pred + 0.18 * dex + 0.20 * self._acro_yaw_int)
+                if is_outdoor_soldier
+                else (1.45 * ex_pred + 0.28 * dex + 0.30 * self._acro_yaw_int)
+            )
+            yaw_cap = 0.55 if is_outdoor_soldier else 0.85
             if abs(ex_pred) >= yaw_deadband and (ex_pred * u_yaw) <= 0.0:
                 yaw = 0.0
             elif abs(u_yaw) < 0.08:
                 yaw = 0.0
             else:
-                mag = _clamp(max(0.18, abs(u_yaw)), 0.18, 0.85)
+                mag = _clamp(max(0.18, abs(u_yaw)), 0.18, yaw_cap)
                 yaw = mag if u_yaw > 0.0 else -mag
 
         # Coordinated bank-to-turn roll for smooth lateral alignment + drift-free level arrestor
         if roll_deg is not None:
             roll_db = 0.5 * yaw_deadband
-            target_roll = (
-                _clamp(110.0 * ex_pred + 12.0 * dex, -14.0, 14.0)
-                if (zone == "outdoor" and abs(ex_pred) > roll_db)
-                else 0.0
-            )
+            if zone == "outdoor" and abs(ex_pred) > roll_db:
+                target_roll = (
+                    _clamp(55.0 * ex_pred + 6.0 * dex, -5.0, 5.0)
+                    if is_outdoor_soldier
+                    else _clamp(110.0 * ex_pred + 12.0 * dex, -14.0, 14.0)
+                )
+            else:
+                target_roll = 0.0
             right = self._compute_roll_stabilizer(roll_deg, roll_rate_dps, target_roll_deg=target_roll)
             bank_attenuation = max(0.35, math.cos(math.radians(min(60.0, abs(roll_deg)))))
         else:
@@ -641,8 +689,11 @@ class KamikazeHomingController:
         if abs(ey_pred) < pitch_deadband and abs(dey) < 0.20:
             forward = 0.0
         else:
-            raw_fwd = _clamp(-(3.00 * ey_pred + 0.55 * dey) * bank_attenuation * term_gain, -1.0, 1.0)
+            kp_pitch = 3.40 if (is_outdoor_soldier and ey_pred > 0.0) else 3.00
+            raw_fwd = _clamp(-(kp_pitch * ey_pred + 0.55 * dey) * bank_attenuation * term_gain, -1.0, 1.0)
             if abs(ey_pred) >= pitch_deadband and (ey_pred * raw_fwd) > 0.0:
+                raw_fwd = 0.0
+            if is_outdoor_soldier and ey >= -0.015 and raw_fwd > 0.0:
                 raw_fwd = 0.0
             dt_scale = max(0.10, min(1.0, safe_dt / 0.25))
             max_pitch_accum = self._acro_max_pitch_accum
@@ -691,20 +742,21 @@ class KamikazeHomingController:
         kd: float = 0.12,
         deadband: float = 0.025,
         steep_dive_min_duty: Optional[float] = None,
+        steep_dive_ey: float = 0.20,
     ) -> float:
         """Compute proportional W-key PWM duty around empirically validated base_duty.
 
         Sign empirically validated in game: ey > 0 (target below crosshair / flying too high)
         lowers W duty toward min_duty to sink path onto target; ey < 0 raises W toward max_duty.
-        When steep_dive_min_duty is provided and ey > 0.20 (close-ground overshoot), extra cut drops
+        When steep_dive_min_duty is provided and ey > steep_dive_ey (close-ground overshoot), extra cut drops
         duty below the cruise floor so gravity pulls the flight path down onto the target.
         """
         if abs(float(ey)) < float(deadband) and abs(float(dey)) < 0.12:
             return _clamp(base_duty, min_duty, max_duty)
         d_clamped = _clamp(float(dey), -1.5, 1.5)
         raw = float(base_duty) - float(kp) * float(ey) - float(kd) * d_clamped
-        if steep_dive_min_duty is not None and float(ey) > 0.20:
-            extra_cut = 1.25 * (float(ey) - 0.20) + 0.18 * max(0.0, d_clamped)
+        if steep_dive_min_duty is not None and float(ey) > float(steep_dive_ey):
+            extra_cut = 1.25 * (float(ey) - float(steep_dive_ey)) + 0.18 * max(0.0, d_clamped)
             raw -= extra_cut
             eff_min = max(0.0, min(float(min_duty), float(steep_dive_min_duty)))
         else:

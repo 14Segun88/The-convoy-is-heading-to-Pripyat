@@ -1,0 +1,3 @@
+@echo off
+cd /d "%~dp0"
+"D:\venvs\drone_ai\Scripts\python.exe" airsim_sim\strike_school_detsad.py --building school --mode artillery

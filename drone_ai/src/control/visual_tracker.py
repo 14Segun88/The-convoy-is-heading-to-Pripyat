@@ -184,12 +184,19 @@ class VisualRollEstimator:
                                     tti_s = round(min(20.0, 1.0 / exp_rate), 2)
 
                                 # Estimate Focus of Expansion only on clean, sustained forward expansion with low twist
+                                inl_mask = inl.ravel() > 0
+                                inl_ys = p1[inl_mask].reshape(-1, 2)[:, 1]
+                                has_vert_spread = (
+                                    int(np.count_nonzero(inl_ys < work_h * 0.48)) >= 3
+                                    and int(np.count_nonzero(inl_ys > work_h * 0.52)) >= 3
+                                )
                                 foe_cond = (
                                     allow_foe_update
                                     and inlier_cnt >= self.foe_min_inliers
                                     and scene_scale >= self.foe_min_scale
                                     and exp_rate >= self.foe_min_expansion_rate
                                     and abs(img_rot_deg) <= 2.2
+                                    and has_vert_spread
                                 )
                                 if foe_cond:
                                     self._foe_streak += 1
@@ -296,6 +303,9 @@ class VisualTargetTracker:
         self._last_score: float = 0.0
         self._anchor_mean_gray: Optional[float] = None
         self._anchor_p10_gray: Optional[float] = None
+        self._anchor_bw: float = 0.0
+        self._anchor_bh: float = 0.0
+        self._anchor_bbox: Optional[Tuple[float, float, float, float]] = None
         self._consecutive_miss: int = 0
 
     @property
@@ -324,6 +334,10 @@ class VisualTargetTracker:
     def unanchored_s(self) -> float:
         return float(self._unanchored_s)
 
+    @property
+    def anchor_bbox(self) -> Optional[Tuple[float, float, float, float]]:
+        return self._anchor_bbox
+
     def reset(self) -> None:
         """Clear active template and motion state."""
         self._active = False
@@ -337,6 +351,9 @@ class VisualTargetTracker:
         self._last_score = 0.0
         self._anchor_mean_gray = None
         self._anchor_p10_gray = None
+        self._anchor_bw = 0.0
+        self._anchor_bh = 0.0
+        self._anchor_bbox = None
         self._consecutive_miss = 0
 
     @staticmethod
@@ -515,7 +532,22 @@ class VisualTargetTracker:
         if bbox_raw is None:
             return False
         bx1, by1, bx2, by2 = (float(v) for v in bbox_raw[:4])
-        tpl, scale = self._extract_template(feat, (bx1, by1, bx2, by2), min_std=(2.5 if point_lock else 4.0))
+        cls_l = str(target.get("class_name", "")).strip().lower()
+        if cls_l == "soldier" and ((bx2 - bx1) < 12.0 or (by2 - by1) < 12.0):
+            img_h_a, img_w_a = int(feat.shape[0]), int(feat.shape[1])
+            cx_a = 0.5 * (bx1 + bx2)
+            cy_a = 0.5 * (by1 + by2)
+            nw = max(12.0, bx2 - bx1)
+            nh = max(12.0, by2 - by1)
+            bx1 = max(0.0, min(float(img_w_a) - nw, cx_a - 0.5 * nw))
+            by1 = max(0.0, min(float(img_h_a) - nh, cy_a - 0.5 * nh))
+            bx2 = min(float(img_w_a), bx1 + nw)
+            by2 = min(float(img_h_a), by1 + nh)
+        tpl, scale = self._extract_template(
+            feat,
+            (bx1, by1, bx2, by2),
+            min_std=(2.0 if cls_l == "soldier" else (2.5 if point_lock else 4.0)),
+        )
         if tpl is None:
             return False
 
@@ -536,6 +568,9 @@ class VisualTargetTracker:
         self._template = tpl
         self._tpl_scale = scale
         self._bbox = (bx1, by1, bx2, by2)
+        self._anchor_bw = max(8.0, bx2 - bx1)
+        self._anchor_bh = max(8.0, by2 - by1)
+        self._anchor_bbox = (bx1, by1, bx2, by2)
         self._is_point_lock = bool(point_lock)
         self._meta = {
             "class": int(target.get("class", 0)),
@@ -672,14 +707,22 @@ class VisualTargetTracker:
         pred_cx = 0.5 * (bx1 + bx2) + pred_dx
         pred_cy = 0.5 * (by1 + by2) + pred_dy
 
-        pad_x = max(self.search_pad_px, int(round(0.65 * bw)))
-        pad_y = max(self.search_pad_px, int(round(0.65 * bh)))
-        if self._is_point_lock and str(self._meta.get("zone", "")).strip().lower() == "indoor":
-            pad_y_up = min(pad_y, max(14, int(round(0.55 * bh))))
-        elif self._is_point_lock and bh <= 48.0:
-            pad_y_up = min(pad_y, max(20, int(round(0.85 * bh))))
-        else:
+        cls_l = str(self._meta.get("class_name", "")).strip().lower()
+        if (not self._is_point_lock) and cls_l == "soldier" and max(bw, bh) < 32.0:
+            pad_x = max(18, int(round(1.10 * bw)))
+            pad_y = max(18, int(round(1.10 * bh)))
             pad_y_up = pad_y
+        else:
+            pad_x = max(self.search_pad_px, int(round(0.65 * bw)))
+            pad_y = max(self.search_pad_px, int(round(0.65 * bh)))
+            if self._is_point_lock and str(self._meta.get("zone", "")).strip().lower() == "indoor":
+                pad_y_up = min(pad_y, max(14, int(round(0.55 * bh))))
+            elif self._is_point_lock and bh <= 48.0:
+                pad_y_up = min(pad_y, max(20, int(round(0.85 * bh))))
+            elif bh <= 48.0:
+                pad_y_up = min(pad_y, max(22, int(round(0.90 * bh))))
+            else:
+                pad_y_up = pad_y
         sx1 = max(0, int(round(pred_cx - 0.5 * bw - pad_x)))
         sy1 = max(0, int(round(pred_cy - 0.5 * bh - pad_y_up)))
         sx2 = min(img_w, int(round(pred_cx + 0.5 * bw + pad_x)))
@@ -760,15 +803,26 @@ class VisualTargetTracker:
         score = best_score
         used_blob_fallback = False
         coast_hold = False
-        max_bw = float(img_w) * (0.14 if self._is_point_lock else 0.44)
-        max_bh = float(img_h) * (0.18 if self._is_point_lock else 0.44)
+        if self._is_point_lock:
+            max_bw = float(img_w) * 0.14
+            max_bh = float(img_h) * 0.18
+        else:
+            base_w = self._anchor_bw if self._anchor_bw > 0.0 else bw
+            base_h = self._anchor_bh if self._anchor_bh > 0.0 else bh
+            max_bw = min(float(img_w) * 0.72, max(float(img_w) * 0.28, base_w * 1.45))
+            max_bh = min(float(img_h) * 0.72, max(float(img_h) * 0.28, base_h * 1.45))
         if not math.isfinite(score) or score < self.min_score:
             if not self._is_point_lock:
+                min_hold_score = (
+                    max(0.40, self.min_score - 0.15)
+                    if cls_l == "soldier"
+                    else max(0.42, self.min_score - 0.13)
+                )
                 if (
                     math.isfinite(score)
-                    and score >= max(0.42, self.min_score - 0.13)
+                    and score >= min_hold_score
                     and self._consecutive_miss < 2
-                    and max(bw, bh) >= 50.0
+                    and (max(bw, bh) >= 50.0 or cls_l == "soldier")
                 ):
                     coast_hold = True
                     self._consecutive_miss += 1

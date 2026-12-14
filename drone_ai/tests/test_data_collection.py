@@ -98,6 +98,12 @@ def test_inputs_to_action_and_raw_structs() -> None:
         assert ctypes.sizeof(_RAWMOUSE) == 24
         assert ctypes.sizeof(_RAWINPUT) == 48
 
+    rm = _RAWMOUSE()
+    rm._buttons.usButtonFlags = 0x0400
+    rm._buttons.usButtonData = ctypes.c_ushort(-120).value
+    assert (rm._buttons.usButtonFlags & 0x0400) != 0
+    assert ctypes.c_short(rm._buttons.usButtonData).value == -120
+
 
 def test_keyboard_mouse_backend_with_mocks() -> None:
     """Verify KeyboardMouseBackend sends W/S/A/D keys and relative mouse deltas."""
@@ -167,3 +173,83 @@ def test_flight_demo_recorder_saves_session(tmp_path: Path) -> None:
     assert summary["total_frames"] == 3
     assert len(summary["anchors"]) == 1
     assert (session_dir / summary["anchors"][0]["file"]).exists()
+
+
+def test_manual_flight_session_records_keys_mouse_horizon_and_strip(tmp_path: Path) -> None:
+    """Verify ManualFlightSession records keys, mouse deltas, wheel, horizon, strip, and summary."""
+    import subprocess
+    import sys
+    from record_manual_flight import ManualFlightSession, _grab_rgb_frame, should_auto_start
+
+    assert should_auto_start(recording=False, auto_start=True, game_focused=False, w_pressed=True) is False
+    assert should_auto_start(recording=True, auto_start=True, game_focused=True, w_pressed=True) is False
+    assert should_auto_start(recording=False, auto_start=False, game_focused=True, w_pressed=True) is False
+    assert should_auto_start(recording=False, auto_start=True, game_focused=True, w_pressed=True) is True
+
+    session = ManualFlightSession(keyframe_interval_s=0.5)
+    cur_frame: dict[str, np.ndarray] = {"img": np.zeros((360, 640, 3), dtype=np.uint8)}
+    with ScreenCapture(
+        target_size=(640, 360),
+        auto_detect_window=False,
+        frame_source=lambda: cur_frame["img"],
+    ) as cap:
+        for i in range(30):
+            t_s = i / 30.0
+            # 640x360 frame with 4:3 pillarbox sidebars + horizon moving down over time
+            frame = np.zeros((360, 640, 3), dtype=np.uint8)
+            hy = int(round(360 * (0.48 + 0.22 * (i / 29.0))))
+            frame[:hy, 56:584] = (175, 195, 225)
+            frame[hy:, 56:584] = (35, 65, 95)
+            cur_frame["img"] = frame
+            grabbed = _grab_rgb_frame(cap)
+            assert grabbed is not None and grabbed.shape == (360, 640, 3)
+
+            if i < 15:
+                keys = ("w",)
+                dx, dy, wheel = 2, 10, 0
+            elif i < 24:
+                keys = ("s", "a")
+                dx, dy, wheel = -3, -12, 120 if i == 18 else 0
+            else:
+                keys = ("w", "space")
+                dx, dy, wheel = 1, 2, 0
+
+            rec = session.step(
+                t_s=t_s,
+                dt_s=1.0 / 30.0,
+                keys=keys,
+                dx=dx,
+                dy=dy,
+                wheel=wheel,
+                frame_rgb=grabbed,
+                marker=(i == 15),
+            )
+            assert rec["hz"] is not None
+
+    out_dir = session.finalize(tmp_path, session_name="test_sortie")
+    assert (out_dir / "trace.jsonl").exists()
+    assert (out_dir / "summary.json").exists()
+    assert (out_dir / "flight_strip.jpg").exists() and (out_dir / "flight_strip.jpg").stat().st_size > 1000
+    kfs = list((out_dir / "frames").glob("*.jpg"))
+    assert len(kfs) >= 3
+
+    summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
+    assert summary["timeline_05s"][0]["hz_mean"] is not None
+    assert summary["total_frames"] == 30
+    assert summary["total_dx"] == 15 * 2 + 9 * (-3) + 6 * 1
+    assert summary["total_dy"] == 15 * 10 + 9 * (-12) + 6 * 2
+    assert summary["total_wheel"] == 120
+    assert summary["markers"] == [round(15 / 30.0, 4)]
+    assert summary["key_duty"]["w"] == pytest.approx(21 / 30.0, abs=1e-3)
+    assert summary["key_duty"]["s"] == pytest.approx(9 / 30.0, abs=1e-3)
+    assert len(summary["key_events"]) >= 4
+    assert len(summary["timeline_05s"]) >= 2
+
+    res = subprocess.run(
+        [sys.executable, str(PROJECT_ROOT / "record_manual_flight.py"), "--help"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0
+

@@ -40,7 +40,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--kill-clip-mode",
         action="store_true",
-        help="Use F7 to start/reset sortie buffer and F8 (port) / F9 (indoor) to save the approach frames before impact.",
+        help="Use F7 to start/reset sortie buffer and C/F8 (port) / F9 (indoor) to save the approach frames before impact.",
     )
     parser.add_argument("--clip-fps", type=float, default=4.0, help="Ring-buffer sampling FPS in --kill-clip-mode (default: 4.0).")
     parser.add_argument("--clip-seconds", type=float, default=5.5, help="Rolling pre-impact clip window in seconds (default: 5.5).")
@@ -150,13 +150,13 @@ class KillClipBuffer:
 
 
 class _PassiveHotkeyListener:
-    """Read-only pynput listener for single-shot (F6/F7) or kill-clip (F7/F8/F9) capture and F10 stop."""
+    """Read-only pynput listener for single-shot (F6/F7) or kill-clip (F7/C/F8/F9) capture and F10 stop."""
 
     def __init__(self, debounce_s: float = 0.30, kill_clip_mode: bool = False) -> None:
         self.debounce_s = float(debounce_s)
         self.kill_clip_mode = bool(kill_clip_mode)
         self._event_map: Dict[str, str] = (
-            {"f7": "start_sortie", "f8": "port", "f9": "indoor"}
+            {"f7": "start_sortie", "c": "port", "f8": "port", "f9": "indoor"}
             if self.kill_clip_mode
             else {"f6": "cover", "f7": "outdoor"}
         )
@@ -166,6 +166,37 @@ class _PassiveHotkeyListener:
         self._stop_requested: bool = False
         self._listener = None
 
+    @staticmethod
+    def _resolve_key(key: object) -> Optional[str]:
+        name = getattr(key, "name", None)
+        if name:
+            return str(name).lower()
+        vk = getattr(key, "vk", None)
+        if vk == 0x43:
+            return "c"
+        ch = getattr(key, "char", None)
+        if ch:
+            c_low = str(ch).lower()
+            if c_low in ("c", "с"):
+                return "c"
+            return c_low
+        return None
+
+    def _handle_key(self, key: object, now: Optional[float] = None) -> None:
+        k = self._resolve_key(key)
+        if not k:
+            return
+        t_now = time.monotonic() if now is None else float(now)
+        with self._lock:
+            if k == "f10":
+                self._stop_requested = True
+                return
+            ev_name = self._event_map.get(k)
+            if ev_name is not None:
+                if (t_now - self._last_ts.get(ev_name, -1e9)) >= self.debounce_s:
+                    self._last_ts[ev_name] = t_now
+                    self._events.append(ev_name)
+
     def start(self) -> None:
         try:
             from pynput import keyboard
@@ -173,20 +204,7 @@ class _PassiveHotkeyListener:
             return
 
         def _on_press(key: object) -> None:
-            name = getattr(key, "name", None)
-            if not name:
-                return
-            k = str(name).lower()
-            now = time.monotonic()
-            with self._lock:
-                if k == "f10":
-                    self._stop_requested = True
-                    return
-                ev_name = self._event_map.get(k)
-                if ev_name is not None:
-                    if (now - self._last_ts.get(k, -1e9)) >= self.debounce_s:
-                        self._last_ts[k] = now
-                        self._events.append(ev_name)
+            self._handle_key(key)
 
         self._listener = keyboard.Listener(on_press=_on_press)
         self._listener.daemon = True
@@ -240,7 +258,7 @@ def main() -> int:
 
     if kill_mode:
         print(
-            "Режим клипов по килам запущен | F7=Старт/сброс вылета | F8=Кил в порту (улица) "
+            "Режим клипов по килам запущен | F7=Старт/сброс вылета | C (или F8)=Кил в порту (улица) "
             "| F9=Кил в помещении (окно) | F10=Стоп",
             flush=True,
         )
@@ -320,7 +338,7 @@ def main() -> int:
                                 if ev == "port":
                                     port_kills += 1
                                     sound._play_tones(((1200, 75), (1500, 95)), skip_if_busy=False)
-                                    print(f"\n[F8 ПОРТ] Сохранено {len(saved_list)} кадров подлёта -> {out_dir}", flush=True)
+                                    print(f"\n[C/F8 ПОРТ] Сохранено {len(saved_list)} кадров подлёта -> {out_dir}", flush=True)
                                 else:
                                     indoor_kills += 1
                                     sound._play_tones(((1350, 75), (1750, 95)), skip_if_busy=False)
@@ -332,7 +350,7 @@ def main() -> int:
                             status_txt = warn_msg
                         else:
                             status_txt = (
-                                f"{rec_lbl} | Килы П(F8):{port_kills} Д(F9):{indoor_kills} "
+                                f"{rec_lbl} | Килы П(C/F8):{port_kills} Д(F9):{indoor_kills} "
                                 f"| Кадры:{saved_clip_frames} | FPS:{ema_fps:.1f}"
                             )
                         progress.update(
@@ -386,7 +404,7 @@ def main() -> int:
 
     if kill_mode:
         print(
-            f"Сбор клипов завершён: Порт(F8)={port_kills}, Помещение(F9)={indoor_kills}, "
+            f"Сбор клипов завершён: Порт(C/F8)={port_kills}, Помещение(F9)={indoor_kills}, "
             f"Кадров={saved_clip_frames} -> {out_dir}"
         )
     else:

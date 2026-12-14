@@ -1326,6 +1326,18 @@ def test_kill_clip_buffer_sampling_trim_and_reset() -> None:
     assert len(buf) == 0
     assert buf.pop_kill_frames() == []
 
+    # C (Latin/Cyrillic/VK 0x43) and F8 all map to 'port' kill-clip event in kill_clip_mode
+    from types import SimpleNamespace
+    from capture_rgb_batch import _PassiveHotkeyListener
+
+    hl = _PassiveHotkeyListener(debounce_s=0.30, kill_clip_mode=True)
+    hl._handle_key(SimpleNamespace(char="c"), now=1.0)
+    hl._handle_key(SimpleNamespace(char="с"), now=2.0)
+    hl._handle_key(SimpleNamespace(vk=0x43), now=3.0)
+    hl._handle_key(SimpleNamespace(name="f8"), now=4.0)
+    hl._handle_key(SimpleNamespace(name="f9"), now=5.0)
+    assert hl.pop_events() == ["port", "port", "port", "port", "indoor"]
+
 
 def test_indoor_point_lock_tight_snap_scale_growth_and_hq_clip_timing() -> None:
     """Verify tight indoor Point-Lock snapping, 1.12x scale-growth tracking, and 12 FPS HQ clip buffering."""
@@ -2243,6 +2255,566 @@ def test_flight_regression_partial_hull_decoy_single_lock_and_takeoff_guard() ->
     res_big = trk.update(fr0, dt=0.03, scene_scale=1.06)
     assert res_big is not None
     assert (res_big["bbox"][3] - res_big["bbox"][1]) > 180.0
+
+
+def test_harbor_patrol_boat_separation_bounded_tracker_and_water_foe_guard() -> None:
+    """Verify patrol boat vs docked ship separation, bounded NCC growth, upper-half water FOE guard, and approach descent."""
+    import cv2
+    import numpy as np
+    import pytest
+    import run_recon_kamikaze as rrk
+    from src.control.autonomous_mission import AutonomousMissionController
+    from src.control.visual_tracker import VisualRollEstimator, VisualTargetTracker
+
+    # 1. Small patrol boat (35x25) 6px away from large docked ship (110x65) must stay separate; reanchor blocks jump
+    patrol_boat = {
+        "bbox": (290.0, 210.0, 325.0, 235.0),
+        "center": (307.5, 222.5),
+        "confidence": 0.54,
+        "class": 2,
+        "class_name": "boat",
+    }
+    docked_ship = {
+        "bbox": (300.0, 139.0, 410.0, 204.0),
+        "center": (355.0, 171.5),
+        "confidence": 0.78,
+        "class": 2,
+        "class_name": "boat",
+    }
+    separated = rrk._merge_overlapping_kamikaze_boxes([patrol_boat, docked_ship])
+    assert len(separated) == 2
+    assert rrk._filter_yolo_reanchor_candidates([docked_ship], patrol_boat["bbox"], is_point_lock=False) == []
+
+    # 2. Tracker anchored on 50x36 boat stays bounded by max_bh <= max(0.28*360, 36*1.45) = 100.8 px across 25 steps
+    rng = np.random.default_rng(11)
+    fr = rng.integers(50, 95, size=(360, 640, 3), dtype=np.uint8)
+    cv2.rectangle(fr, (295, 162), (345, 198), (30, 35, 45), -1)
+    cv2.rectangle(fr, (310, 168), (330, 186), (220, 220, 210), -1)
+    trk = VisualTargetTracker(max_unanchored_s=4.5)
+    assert trk.anchor(fr, {"bbox": (295.0, 162.0, 345.0, 198.0), "class_name": "boat", "confidence": 0.65}, point_lock=False)
+    last_res = None
+    for _ in range(25):
+        last_res = trk.update(fr, dt=0.04, scene_scale=1.06)
+    assert last_res is not None
+    assert (last_res["bbox"][3] - last_res["bbox"][1]) <= 101.8
+
+    # 3. Upper-half-only corners (harbor cranes over featureless ocean) must NOT trigger FOE impact shift
+    top_only = np.full((360, 640, 3), 120, dtype=np.uint8)
+    for yy in range(55, 130, 18):
+        for xx in range(120, 520, 32):
+            cv2.rectangle(top_only, (xx, yy), (xx + 10, yy + 8), (220, 210, 190), -1)
+    zm = cv2.getRotationMatrix2D((320.0, 95.0), 0.0, 1.06)
+    top_zoomed = cv2.warpAffine(top_only, zm, (640, 360), borderMode=cv2.BORDER_REFLECT)
+    est = VisualRollEstimator()
+    est.update(top_only, dt=0.10)
+    m_top = est.update(top_zoomed, dt=0.10)
+    assert m_top.foe_norm is None
+
+    # 4. approach_building dropping below center (ey=+0.55) with bright hill horizon=0.35 must pitch DOWN (forward < -0.15)
+    ctrl_b = AutonomousMissionController(target_district="district_4_village")
+    ctrl_b._district_reached = True
+    ctrl_b._detail_entered_elapsed = 10.0
+    ctrl_b.elapsed_s = 12.0
+    bldg = {"bbox": (300.0, 260.0, 340.0, 300.0), "center": (320.0, 279.0), "confidence": 0.60, "class_name": "approach_building"}
+    step_b = ctrl_b.compute_district_cruise_action(
+        bldg,
+        frame_size=(640, 360),
+        dt=0.05,
+        roll_deg=0.0,
+        horizon_y_norm=0.35,
+        target_hy=0.43,
+        cruise_up_override=0.66,
+    )
+    assert step_b.forward < -0.15
+
+
+def test_climb_roll_lockout_horizon_roll_harbor_cone_and_soldier_upgrade() -> None:
+    """Verify climb roll lockout, propeller-immune horizon roll, harbor cone filter, and boat->soldier upgrade."""
+    import math
+    import cv2
+    import numpy as np
+    import pytest
+    import run_recon_kamikaze as rrk
+    from src.control.autonomous_mission import AutonomousMissionController, estimate_horizon_roll_deg
+
+    # 1. estimate_horizon_roll_deg detects ~-20 deg bank with dark propeller bars and ~0 deg on flat horizon
+    flat = np.zeros((360, 640, 3), dtype=np.uint8)
+    flat[:175, :] = (165, 185, 220)
+    flat[175:, :] = (50, 95, 120)
+    flat_r = estimate_horizon_roll_deg(flat)
+    assert flat_r is not None and abs(flat_r) <= 3.0
+
+    tilted = np.zeros((360, 640, 3), dtype=np.uint8)
+    for x in range(640):
+        hy = int(round(175.0 + math.tan(math.radians(20.0)) * (x - 320.0)))
+        hy_c = max(0, min(360, hy))
+        tilted[:hy_c, x] = (165, 185, 220)
+        tilted[hy_c:, x] = (50, 95, 120)
+    # Draw thick black propeller bars across upper frame
+    cv2.line(tilted, (80, 145), (235, 155), (25, 25, 25), 14)
+    cv2.line(tilted, (405, 155), (560, 145), (25, 25, 25), 14)
+    tilted_r = estimate_horizon_roll_deg(tilted)
+    assert tilted_r is not None and -25.0 <= tilted_r <= -15.0
+
+    # 2. Climb locks out roll stabilization; cruise respects +-3.5 deg deadband
+    ctrl = AutonomousMissionController(target_district="district_2_harbor", climb_duration_s=1.8)
+    climb_step = ctrl.compute_transit_action(dt=0.10, roll_deg=10.0, roll_rate_dps=40.0, horizon_y_norm=0.58)
+    assert climb_step.phase == "climb" and climb_step.right == 0.0
+    ctrl.elapsed_s = 2.5
+    cruise_db = ctrl.compute_transit_action(dt=0.10, roll_deg=2.8, roll_rate_dps=5.0, horizon_y_norm=0.58)
+    assert cruise_db.right == 0.0
+
+    # 3. district_2_harbor (outdoor) disables detail_building hijack and tightens side-boat cone in first 3.5s
+    ctrl._district_reached = True
+    ctrl._detail_entered_elapsed = 10.0
+    ctrl.elapsed_s = 11.0
+    bldg = [{"bbox": (400.0, 220.0, 440.0, 260.0), "center": (420.0, 240.0), "confidence": 0.70, "class_name": "building"}]
+    assert ctrl.evaluate_detail_building_guide(bldg, frame_size=(640, 360)) is None
+
+    side_boat = [{"bbox": (140.0, 195.0, 195.0, 220.0), "center": (167.5, 207.5), "confidence": 0.75, "class_name": "boat", "zone": "outdoor"}]
+    assert ctrl.evaluate_yolo_autolock(side_boat, frame_size=(640, 360)) is None
+
+    center_boat = [{"bbox": (325.0, 190.0, 380.0, 218.0), "center": (352.5, 204.0), "confidence": 0.65, "class_name": "boat", "zone": "outdoor"}]
+    lk_cb = ctrl.evaluate_yolo_autolock(center_boat, frame_size=(640, 360))
+    assert lk_cb is not None and lk_cb["class_name"] == "boat"
+
+    ctrl.reset()
+    ctrl._district_reached = True
+    ctrl._detail_entered_elapsed = 10.0
+    ctrl.elapsed_s = 11.0
+    sol_fast = [{"bbox": (305.0, 170.0, 325.0, 195.0), "center": (315.0, 182.5), "confidence": 0.36, "class_name": "soldier", "zone": "outdoor"}]
+    lk_sf = ctrl.evaluate_yolo_autolock(sol_fast, frame_size=(640, 360))
+    assert lk_sf is not None and lk_sf["class_name"] == "soldier"
+
+    # 4. _find_soldier_upgrade_candidate upgrades locked empty boat onto nearby soldier (~80px away)
+    boat_ref = (260.0, 175.0, 310.0, 205.0)
+    near_sol = {"bbox": (355.0, 175.0, 375.0, 200.0), "center": (365.0, 187.5), "confidence": 0.40, "class_name": "soldier"}
+    up_sol = rrk._find_soldier_upgrade_candidate([near_sol], boat_ref, frame_size=(640, 360))
+    assert up_sol is not None and up_sol["class_name"] == "soldier"
+
+    # 5. Zone 2 basin targeting: rel_xy (0.16, 0.46) unclamped, tighter harbor yaw deadband, asymmetric boat filter & rank
+    from src.control.visual_homing import KamikazeHomingController
+
+    ctrl_z2 = AutonomousMissionController(
+        target_district="district_2_harbor",
+        district_rel_xy=(0.16, 0.46),
+        climb_duration_s=1.8,
+    )
+    assert ctrl_z2.district_rel_xy == (0.16, 0.46)
+
+    cruise_small = ctrl_z2.compute_district_cruise_action(
+        {"bbox": (260.0, 170.0, 340.0, 210.0), "center": (300.0, 190.0), "confidence": 0.70, "class_name": "district_2_harbor"},
+        frame_size=(640, 360),
+        dt=0.05,
+        roll_deg=0.0,
+        horizon_y_norm=0.58,
+    )
+    assert cruise_small.yaw == 0.0
+
+    cruise_left = ctrl_z2.compute_district_cruise_action(
+        {"bbox": (244.0, 170.0, 324.0, 210.0), "center": (284.0, 190.0), "confidence": 0.70, "class_name": "district_2_harbor"},
+        frame_size=(640, 360),
+        dt=0.05,
+        roll_deg=0.0,
+        horizon_y_norm=0.58,
+    )
+    assert cruise_left.yaw < 0.0
+
+    ctrl_z2._district_reached = True
+    ctrl_z2._detail_entered_elapsed = 10.0
+    ctrl_z2.elapsed_s = 11.0
+    right_zone1_boat = [
+        {"bbox": (385.0, 195.0, 435.0, 220.0), "center": (410.0, 207.5), "confidence": 0.75, "class_name": "boat", "zone": "outdoor"}
+    ]
+    assert ctrl_z2.evaluate_yolo_autolock(right_zone1_boat, frame_size=(640, 360)) is None
+
+    left_z2_boat = {"bbox": (248.0, 190.0, 296.0, 218.0), "center": (272.0, 204.0), "confidence": 0.62, "class_name": "boat", "zone": "outdoor"}
+    right_z1_boat = {"bbox": (331.0, 190.0, 379.0, 218.0), "center": (355.0, 204.0), "confidence": 0.68, "class_name": "boat", "zone": "outdoor"}
+    chosen_boat = ctrl_z2.evaluate_yolo_autolock([right_z1_boat, left_z2_boat], frame_size=(640, 360))
+    assert chosen_boat is not None and chosen_boat["center"][0] == 272.0
+
+    # 6. Outdoor steep-dive W PWM floor (>= 0.38) and higher stern aim on boat vs generic outdoor target
+    assert (
+        KamikazeHomingController.compute_w_pwm_duty(
+            ey=0.40,
+            dey=0.0,
+            base_duty=0.76,
+            max_duty=0.86,
+            kp=0.85,
+            steep_dive_min_duty=0.38,
+            steep_dive_ey=0.18,
+        )
+        >= 0.38
+    )
+    hc_boat = KamikazeHomingController()
+    hc_other = KamikazeHomingController()
+    boat_t = [{"bbox": (290.0, 160.0, 350.0, 210.0), "center": (320.0, 185.0), "confidence": 0.80, "class_name": "boat", "zone": "outdoor"}]
+    other_t = [{"bbox": (290.0, 160.0, 350.0, 210.0), "center": (320.0, 185.0), "confidence": 0.80, "class_name": "vehicle", "zone": "outdoor"}]
+    out_boat = hc_boat.compute_acro_action(boat_t, frame_size=(640, 360), dt=0.05, base_ref_y=0.0)
+    out_other = hc_other.compute_acro_action(other_t, frame_size=(640, 360), dt=0.05, base_ref_y=0.0)
+    assert out_boat.error_xy[1] < out_other.error_xy[1]
+
+    # 7. Harbor district cruise yaw clears GameController axis_threshold (0.15) on small ex,
+    #    tiny/above-horizon boats are rejected at autolock, reanchor blocks upward jump/shrink,
+    #    and small-boat NCC caps upward search pad.
+    from src.control.visual_tracker import VisualTargetTracker
+
+    assert cruise_left.yaw <= -0.20
+    cruise_right = ctrl_z2.compute_district_cruise_action(
+        {"bbox": (322.0, 170.0, 402.0, 210.0), "center": (362.0, 190.0), "confidence": 0.70, "class_name": "district_2_harbor"},
+        frame_size=(640, 360),
+        dt=0.05,
+        roll_deg=0.0,
+        horizon_y_norm=0.58,
+    )
+    assert cruise_right.yaw >= 0.20
+
+    ctrl_z2.reset()
+    ctrl_z2._district_reached = True
+    ctrl_z2._detail_entered_elapsed = 10.0
+    ctrl_z2.elapsed_s = 12.5
+    tiny_sky_boat = [{"bbox": (239.0, 144.0, 253.0, 157.0), "center": (246.0, 150.5), "confidence": 0.80, "class_name": "boat", "zone": "outdoor"}]
+    above_hz_boat = [{"bbox": (304.0, 143.0, 336.0, 163.0), "center": (320.0, 153.0), "confidence": 0.80, "class_name": "boat", "zone": "outdoor"}]
+    assert ctrl_z2.evaluate_yolo_autolock(tiny_sky_boat, frame_size=(640, 360)) is None
+    assert ctrl_z2.evaluate_yolo_autolock(above_hz_boat, frame_size=(640, 360)) is None
+    far_left_west = [{"bbox": (233.6, 193.8, 263.4, 215.2), "center": (248.5, 204.5), "confidence": 0.75, "class_name": "boat", "zone": "outdoor"}]
+    bottom_right_z1 = [{"bbox": (355.6, 286.7, 402.4, 310.3), "center": (379.0, 298.5), "confidence": 0.75, "class_name": "boat", "zone": "outdoor"}]
+    assert ctrl_z2.evaluate_yolo_autolock(far_left_west, frame_size=(640, 360)) is None
+    assert ctrl_z2.evaluate_yolo_autolock(bottom_right_z1, frame_size=(640, 360)) is None
+    real_z2_boat = [{"bbox": (315.0, 213.0, 342.0, 231.0), "center": (328.5, 222.0), "confidence": 0.65, "class_name": "boat", "zone": "outdoor"}]
+    lk_real = ctrl_z2.evaluate_yolo_autolock(real_z2_boat, frame_size=(640, 360))
+    assert lk_real is not None and lk_real["class_name"] == "boat"
+
+    mid_ref = (266.0, 207.0, 303.0, 223.0)  # 37x16 (592 px^2 >= 400)
+    shrink_speck = [{"bbox": (277.0, 209.0, 293.0, 221.0), "center": (285.0, 215.0), "confidence": 0.70, "class_name": "boat"}]  # 16x12 (192 px^2 < 0.42*592)
+    upward_jump = [{"bbox": (323.0, 140.0, 339.0, 151.0), "center": (331.0, 145.5), "confidence": 0.70, "class_name": "boat"}]
+    assert rrk._filter_yolo_reanchor_candidates(shrink_speck, mid_ref, is_point_lock=False) == []
+    assert rrk._filter_yolo_reanchor_candidates(upward_jump, mid_ref, is_point_lock=False) == []
+
+    closeup_ref = (337.0, 152.0, 376.0, 238.0)  # 39x86 closeup boat
+    sideways_boat = [{"bbox": (390.0, 170.0, 442.0, 237.0), "center": (416.0, 203.5), "confidence": 0.75, "class_name": "boat"}]  # ~60px sideways jump
+    assert rrk._filter_yolo_reanchor_candidates(sideways_boat, closeup_ref, is_point_lock=False) == []
+
+    rng_ncc = np.random.default_rng(7)
+    fr_a = rng_ncc.integers(75, 105, size=(360, 640, 3), dtype=np.uint8)
+    cv2.rectangle(fr_a, (309, 177), (341, 199), (25, 30, 40), -1)
+    cv2.rectangle(fr_a, (318, 182), (332, 192), (225, 225, 215), -1)
+    trk_cap = VisualTargetTracker(max_unanchored_s=4.5)
+    assert trk_cap.anchor(fr_a, {"bbox": (309.0, 177.0, 341.0, 199.0), "class_name": "boat", "confidence": 0.75}, point_lock=False)
+    fr_b = rng_ncc.integers(75, 105, size=(360, 640, 3), dtype=np.uint8)
+    # Identical decoy patch 44px higher (> pad_y_up for bh=22) while original stays dimly present
+    cv2.rectangle(fr_b, (309, 133), (341, 155), (25, 30, 40), -1)
+    cv2.rectangle(fr_b, (318, 138), (332, 148), (225, 225, 215), -1)
+    cv2.rectangle(fr_b, (309, 177), (341, 199), (45, 50, 60), -1)
+    cv2.rectangle(fr_b, (318, 182), (332, 192), (185, 185, 175), -1)
+    res_cap = trk_cap.update(fr_b, dt=0.04)
+    assert res_cap is not None and res_cap["center"][1] >= 170.0
+
+    # 8. Block 142614 west-pier boat (ex=-0.20, ey=+0.10), block 142725 zero-overlap upward-left jump,
+    #    and allow boat->soldier upgrade during close-up 180x90 px approach at conf=0.30.
+    west_pier_boat = [{"bbox": (240.0, 200.1, 269.0, 217.9), "center": (254.5, 209.0), "confidence": 0.78, "class_name": "boat", "zone": "outdoor"}]
+    assert ctrl_z2.evaluate_yolo_autolock(west_pier_boat, frame_size=(640, 360)) is None
+
+    z2_ref = (295.8, 213.2, 325.2, 231.8)
+    zero_iou_up_left = [{"bbox": (260.0, 190.0, 290.0, 208.0), "center": (275.0, 199.0), "confidence": 0.75, "class_name": "boat"}]
+    assert rrk._filter_yolo_reanchor_candidates(zero_iou_up_left, z2_ref, is_point_lock=False) == []
+
+    big_boat_ref = (230.0, 140.0, 410.0, 230.0)  # 180x90 close-up boat
+    stern_sol = {"bbox": (305.0, 165.0, 325.0, 190.0), "center": (315.0, 177.5), "confidence": 0.30, "class_name": "soldier"}
+    up_close = rrk._find_soldier_upgrade_candidate([stern_sol], big_boat_ref, frame_size=(640, 360))
+    assert up_close is not None and up_close["class_name"] == "soldier"
+
+
+def test_harbor_flare_brake_hover_scan_and_tiny_soldier_anchor() -> None:
+    """Verify harbor flare_brake/hover_scan phases, deferred boat fallback, tiny soldier NCC anchor, and S brake scaling."""
+    import cv2
+    import numpy as np
+    import pytest
+    import run_recon_kamikaze as rrk
+    from src.control.autonomous_mission import AutonomousMissionController
+    from src.control.visual_tracker import VisualTargetTracker
+
+    # 1. Premature cov=0.28 at t=6.2s stays in cruise; handoff at 8.4s triggers closed-loop flare_brake (hz->0.78, yaw=0) then buoyant hover_scan
+    ctrl = AutonomousMissionController(
+        target_district="district_2_harbor",
+        preferred_zone="outdoor",
+        target_horizon_y=0.50,
+        cruise_throttle=0.68,
+        hover_loiter_s=4.5,
+        climb_duration_s=0.9,
+        min_district_switch_s=4.0,
+        detail_handoff_s=8.4,
+    )
+    ctrl.elapsed_s = 6.2
+    d2_early = [{"bbox": (210.0, 215.0, 390.0, 255.0), "center": (300.0, 235.0), "confidence": 0.75, "class_name": "district_2_harbor"}]  # cov=0.281, cy=235>=0.625*360
+    assert ctrl.evaluate_district_guidance(d2_early, frame_size=(640, 360)) is not None
+    assert ctrl.district_reached is False
+
+    ctrl.elapsed_s = 8.45
+    assert ctrl.evaluate_district_guidance([], frame_size=(640, 360)) is None
+    assert ctrl.district_reached is True and ctrl.is_hover_loitering is True
+
+    far_left_boat = {"bbox": (210.0, 200.0, 250.0, 225.0), "center": (230.0, 212.5), "confidence": 0.85, "class_name": "boat", "zone": "outdoor"}  # ex=-0.281
+    center_boat = {"bbox": (274.0, 200.0, 334.0, 226.0), "center": (304.0, 213.0), "confidence": 0.72, "class_name": "boat", "zone": "outdoor"}  # ex=-0.05, bw=60px
+    assert ctrl.evaluate_hover_boat_guide([far_left_boat], frame_size=(640, 360)) is None
+    guide = ctrl.evaluate_hover_boat_guide([far_left_boat, center_boat], frame_size=(640, 360))
+    assert guide is not None and guide["center"] == (304.0, 213.0)
+
+    # detail_age = 0.25s -> closed-loop flare_brake (up=0.0, yaw=0.0, forward>=0.50 at hz=0.50), stops cleanly at hz=0.78
+    st_flare = ctrl.compute_transit_action(dt=0.25, roll_deg=0.0, horizon_y_norm=0.50, guide_det=guide)
+    assert st_flare.phase == "flare_brake"
+    assert st_flare.up == pytest.approx(0.0)
+    assert st_flare.yaw == pytest.approx(0.0)
+    assert st_flare.forward >= 0.50
+    st_stop = ctrl.compute_transit_action(dt=0.05, roll_deg=0.0, horizon_y_norm=0.78, guide_det=guide)
+    assert st_stop.phase == "flare_brake" and st_stop.forward == pytest.approx(0.0)
+
+    # detail_age = 0.95s -> reverse-thrust brake-catch (up=0.62)
+    ctrl.elapsed_s = 9.35
+    st_catch = ctrl.compute_transit_action(dt=0.05, roll_deg=0.0, horizon_y_norm=0.76, guide_det=guide)
+    assert st_catch.phase == "flare_brake" and st_catch.up == pytest.approx(0.62)
+
+    # detail_age = 1.60s -> buoyant single-PWM hover_scan (up=0.58, target_hy=0.58 -> forward<0 at hz=0.76)
+    ctrl.elapsed_s = 10.00
+    st_hover = ctrl.compute_transit_action(dt=0.05, roll_deg=0.0, horizon_y_norm=0.76, guide_det=guide)
+    assert st_hover.phase == "hover_scan"
+    assert st_hover.up == pytest.approx(0.58)
+    assert st_hover.forward < 0.0
+
+    # Water-altitude safety guard: boat guide above crosshair (cy=155 -> ey_g=-0.14) boosts up>=0.74 and pitches UP
+    low_alt_boat = {"bbox": (274.0, 142.0, 334.0, 168.0), "center": (304.0, 155.0), "confidence": 0.72, "class_name": "boat", "zone": "outdoor"}
+    guard_guide = ctrl.evaluate_hover_boat_guide([low_alt_boat], frame_size=(640, 360))
+    assert guard_guide is not None
+    st_guard = ctrl.compute_transit_action(dt=0.05, roll_deg=0.0, horizon_y_norm=0.58, guide_det=guard_guide)
+    assert st_guard.phase == "hover_scan"
+    assert st_guard.up >= 0.74
+    assert st_guard.forward > 0.0
+
+    # 2. During hover_loiter (<3.0s), center boat is skipped & far-left boat is ALWAYS rejected; soldier conf=0.29 locks immediately
+    assert ctrl.evaluate_yolo_autolock([far_left_boat, center_boat], frame_size=(640, 360)) is None
+    assert ctrl.strike_locked is False
+
+    sol = {"bbox": (308.0, 175.0, 322.0, 192.0), "center": (315.0, 183.5), "confidence": 0.29, "class_name": "soldier", "zone": "outdoor"}
+    lk_sol = ctrl.evaluate_yolo_autolock([far_left_boat, center_boat, sol], frame_size=(640, 360))
+    assert lk_sol is not None and lk_sol["class_name"] == "soldier" and ctrl.strike_locked is True
+
+    # 3. At detail_age >= 3.0s without soldier, center boat (bw=60px) locks while far-left boat stays rejected even at detail_age=6.0s
+    ctrl_fb = AutonomousMissionController(target_district="district_2_harbor", preferred_zone="outdoor", hover_loiter_s=4.5)
+    ctrl_fb._district_reached = True
+    ctrl_fb._detail_entered_elapsed = 8.4
+    ctrl_fb.elapsed_s = 14.4  # detail_age = 6.0 > hover_loiter_s
+    assert ctrl_fb.evaluate_yolo_autolock([far_left_boat], frame_size=(640, 360)) is None
+    ctrl_fb.elapsed_s = 11.6  # detail_age = 3.2 (within hover_loiter_s)
+    lk_fb = ctrl_fb.evaluate_yolo_autolock([far_left_boat, center_boat], frame_size=(640, 360))
+    assert lk_fb is not None and lk_fb["center"] == (304.0, 213.0) and ctrl_fb.strike_locked is True
+
+    # 4. Tiny 7x9 px soldier bbox pads cleanly to >= 12x12 px so VisualTargetTracker.anchor succeeds
+    rng_s = np.random.default_rng(19)
+    fr_s = rng_s.integers(75, 110, size=(360, 640, 3), dtype=np.uint8)
+    cv2.rectangle(fr_s, (353, 188), (360, 197), (25, 30, 35), -1)
+    cv2.rectangle(fr_s, (355, 190), (358, 193), (235, 230, 210), -1)
+    trk_s = VisualTargetTracker()
+    tiny_sol = {"bbox": (352.7, 188.4, 360.1, 197.2), "center": (356.4, 192.8), "confidence": 0.55, "class_name": "soldier", "zone": "outdoor"}
+    assert trk_s.anchor(fr_s, tiny_sol, dt=0.05, point_lock=False) is True
+    assert trk_s.current_bbox is not None
+    assert (trk_s.current_bbox[2] - trk_s.current_bbox[0]) >= 12.0
+    assert (trk_s.current_bbox[3] - trk_s.current_bbox[1]) >= 12.0
+
+
+def test_harbor_boat_stern_aim_and_deck_soldier_upgrade() -> None:
+    """Verify Zone 2 stern boat aim (0.84, 0.64) preserves center lock gating, low-std soldier anchor, and deck upgrade."""
+    import numpy as np
+    import pytest
+    import run_recon_kamikaze as rrk
+    from src.control.visual_homing import KamikazeHomingController
+    from src.control.visual_tracker import VisualTargetTracker
+
+    hc_def = KamikazeHomingController()
+    hc_stern = KamikazeHomingController(boat_aim_rel_xy=(0.84, 0.64))
+
+    centered_boat = [
+        {
+            "bbox": (260.0, 155.0, 380.0, 215.0),
+            "center": (320.0, 185.0),
+            "confidence": 0.80,
+            "class_name": "boat",
+            "zone": "outdoor",
+            "detector_source": "kamikaze_rgb_tracker",
+        }
+    ]
+    out_def = hc_def.compute_acro_action(centered_boat, frame_size=(640, 360), dt=0.05, base_ref_y=0.0)
+    out_stern = hc_stern.compute_acro_action(centered_boat, frame_size=(640, 360), dt=0.05, base_ref_y=0.0)
+
+    assert out_def.error_xy[0] == pytest.approx(0.0, abs=1e-6)
+    assert out_stern.error_xy[0] > 0.10
+    assert out_stern.yaw > 0.0
+    assert out_stern.error_xy[1] > out_def.error_xy[1]
+    assert hc_stern._locked_center == (320.0, 185.0)
+
+    big_boat_ref = (230.0, 140.0, 410.0, 230.0)
+    deck_sol = {"bbox": (364.0, 182.0, 376.0, 198.0), "center": (370.0, 190.0), "confidence": 0.26, "class_name": "soldier"}
+    off_deck_sol = {"bbox": (174.0, 182.0, 186.0, 198.0), "center": (180.0, 190.0), "confidence": 0.26, "class_name": "soldier"}
+    assert rrk._find_soldier_upgrade_candidate([off_deck_sol], big_boat_ref, frame_size=(640, 360)) is None
+    up = rrk._find_soldier_upgrade_candidate([off_deck_sol, deck_sol], big_boat_ref, frame_size=(640, 360))
+    assert up is not None and up["center"] == (370.0, 190.0)
+
+    # Low-contrast soldier patch (std ~ 2.5 < 4.0) still anchors cleanly
+    low_fr = np.full((360, 640, 3), 50, dtype=np.uint8)
+    low_fr[184:196, 367:373] = 56
+    trk_low = VisualTargetTracker()
+    low_sol = {"bbox": (364.0, 182.0, 376.0, 198.0), "center": (370.0, 190.0), "confidence": 0.45, "class_name": "soldier", "zone": "outdoor"}
+    assert trk_low.anchor(low_fr, low_sol, dt=0.05, point_lock=False) is True
+
+
+def test_harbor_bumpless_soldier_upgrade_decoy_boat_and_tight_soldier_pad() -> None:
+    """Verify Zone 2 climb exit, mid-bay smoothing, offshore boat block, bumpless switch, and tight soldier pad."""
+    import cv2
+    import numpy as np
+    import pytest
+    import run_recon_kamikaze as rrk
+    from src.control.autonomous_mission import AutonomousMissionController
+    from src.control.visual_homing import KamikazeHomingController
+    from src.control.visual_tracker import VisualTargetTracker
+
+    # 1. district_2_harbor (hover_loiter_s=0.0) holds climb at 0.90s, unlocks at 1.45s, and clamps partial shrink
+    ctrl = AutonomousMissionController(
+        target_district="district_2_harbor",
+        district_rel_xy=(0.16, 0.46),
+        climb_duration_s=1.8,
+        hover_loiter_s=0.0,
+    )
+    d2_early = [{"bbox": (210.0, 220.0, 300.0, 236.0), "center": (255.0, 228.0), "confidence": 0.65, "class_name": "district_2_harbor"}]
+    ctrl.elapsed_s = 0.90
+    assert ctrl.evaluate_district_guidance(d2_early, frame_size=(640, 360)) is None
+    assert ctrl.is_climbing is True
+
+    ctrl.elapsed_s = 1.45
+    g_unlock = ctrl.evaluate_district_guidance(d2_early, frame_size=(640, 360))
+    assert g_unlock is not None and g_unlock["class_name"] == "district_2_harbor"
+    assert ctrl.is_climbing is False
+
+    # Advance streak >= 5 and mid-bay elapsed >= 4.2s, then shrink bbox 91px -> 61px shifted right
+    d2_full = [{"bbox": (316.5, 217.0, 407.5, 255.0), "center": (362.0, 236.0), "confidence": 0.70, "class_name": "district_2_harbor"}]
+    for t_step in (3.0, 3.5, 4.0, 4.5, 5.0, 7.3):
+        ctrl.elapsed_s = t_step
+        g_full = ctrl.evaluate_district_guidance(d2_full, frame_size=(640, 360))
+    assert g_full is not None
+    prev_aim_x = float(g_full["center"][0])
+
+    ctrl.elapsed_s = 7.78
+    d2_shrunk = [{"bbox": (378.0, 233.0, 439.0, 269.0), "center": (408.5, 251.0), "confidence": 0.68, "class_name": "district_2_harbor"}]
+    g_shrunk = ctrl.evaluate_district_guidance(d2_shrunk, frame_size=(640, 360))
+    assert g_shrunk is not None
+    assert abs(float(g_shrunk["center"][0]) - prev_aim_x) <= 10.0 + 1e-6
+
+    # 2. Vertical offshore bay boat (28x44) rejected at autolock and blocked from hijacking horizontal boat (34x18)
+    ctrl._district_reached = True
+    ctrl._detail_entered_elapsed = 9.0
+    ctrl.elapsed_s = 12.5
+    offshore_vert = [{"bbox": (282.0, 214.0, 310.0, 258.0), "center": (296.0, 236.0), "confidence": 0.80, "class_name": "boat", "zone": "outdoor"}]
+    assert ctrl.evaluate_yolo_autolock(offshore_vert, frame_size=(640, 360)) is None
+
+    pier_horiz = (299.0, 177.0, 333.0, 195.0)  # 34x18 at y=186
+    assert rrk._filter_yolo_reanchor_candidates(offshore_vert, pier_horiz, is_point_lock=False) == []
+
+    # Tiny low-conf soldier smudge (8x10, conf=0.27) blocked on boat->soldier upgrade; 12x14 passes
+    big_boat = (260.0, 150.0, 380.0, 220.0)
+    tiny_smudge = [{"bbox": (346.0, 180.0, 354.0, 190.0), "center": (350.0, 185.0), "confidence": 0.27, "class_name": "soldier"}]
+    assert rrk._find_soldier_upgrade_candidate(tiny_smudge, big_boat, (640, 360)) is None
+
+    # 3. Bumpless boat -> soldier switch (no fake dex/dey whip, yaw <= 0.55, gentle ±5 deg bank)
+    hc = KamikazeHomingController(boat_aim_rel_xy=(0.82, 0.62))
+    boat_det1 = [{"bbox": (280.0, 165.0, 350.0, 205.0), "center": (315.0, 185.0), "confidence": 0.80, "class_name": "boat", "zone": "outdoor"}]
+    boat_det2 = [{"bbox": (270.0, 165.0, 340.0, 205.0), "center": (305.0, 185.0), "confidence": 0.80, "class_name": "boat", "zone": "outdoor"}]
+    hc.compute_acro_action(boat_det1, (640, 360), dt=0.04, roll_deg=0.0, base_ref_y=0.0)
+    hc.compute_acro_action(boat_det2, (640, 360), dt=0.04, roll_deg=0.0, base_ref_y=0.0)
+    assert hc.last_error_vel[0] != 0.0
+
+    # 3a: explicit notify_target_switch resets history immediately
+    hc.notify_target_switch("soldier")
+    assert hc.last_error_vel == (0.0, 0.0)
+    assert hc.acro_yaw_int == 0.0
+    sol_off = [{"bbox": (420.0, 180.0, 434.0, 196.0), "center": (427.0, 188.0), "confidence": 0.55, "class_name": "soldier", "zone": "outdoor"}]
+    out_sol = hc.compute_acro_action(sol_off, (640, 360), dt=0.04, roll_deg=4.8, roll_rate_dps=0.0, base_ref_y=0.0)
+    assert hc.last_error_vel == (0.0, 0.0)
+    assert abs(out_sol.yaw) <= 0.55 + 1e-6
+    assert out_sol.right <= 0.02  # target_roll capped at +5.0 deg so at roll=4.8 right is ~0 (not banked to +14)
+
+    # 3b: implicit class change boat -> soldier also avoids derivative spike
+    hc2 = KamikazeHomingController(boat_aim_rel_xy=(0.82, 0.62))
+    hc2.compute_acro_action(boat_det1, (640, 360), dt=0.04, roll_deg=0.0, base_ref_y=0.0)
+    hc2.compute_acro_action(boat_det2, (640, 360), dt=0.04, roll_deg=0.0, base_ref_y=0.0)
+    out_implicit = hc2.compute_acro_action(sol_off, (640, 360), dt=0.04, roll_deg=4.8, base_ref_y=0.0)
+    assert hc2.last_error_vel == (0.0, 0.0)
+    assert abs(out_implicit.yaw) <= 0.55 + 1e-6
+
+    # 4. Small-soldier NCC ignores stronger decoy 38px away and holds 1 low-score blur frame via coast_hold
+    rng = np.random.default_rng(42)
+    fr0 = rng.integers(80, 100, size=(360, 640, 3), dtype=np.uint8)
+    cv2.rectangle(fr0, (314, 174), (326, 186), (30, 35, 45), -1)
+    cv2.rectangle(fr0, (317, 177), (323, 183), (210, 210, 200), -1)
+    trk = VisualTargetTracker(max_unanchored_s=4.5, min_score=0.56)
+    assert trk.anchor(fr0, {"bbox": (314.0, 174.0, 326.0, 186.0), "class_name": "soldier", "confidence": 0.55}, point_lock=False)
+
+    fr1 = rng.integers(80, 100, size=(360, 640, 3), dtype=np.uint8)
+    # Place high-contrast identical soldier decoy 38px right (outside tight soldier pad) while dim real soldier remains at center
+    cv2.rectangle(fr1, (352, 174), (364, 186), (10, 10, 10), -1)
+    cv2.rectangle(fr1, (355, 177), (361, 183), (250, 250, 250), -1)
+    cv2.rectangle(fr1, (315, 174), (327, 186), (45, 50, 58), -1)
+    cv2.rectangle(fr1, (318, 177), (324, 183), (185, 185, 175), -1)
+    res1 = trk.update(fr1, dt=0.04)
+    assert res1 is not None and abs(res1["center"][0] - 321.0) <= 6.0
+
+    # Blur + darken patch slightly so NCC score sits in [0.40, 0.56) -> coast_hold keeps track alive 1 frame
+    fr_blur = fr0.copy()
+    fr_blur[170:190, 310:330] = cv2.GaussianBlur(fr_blur[170:190, 310:330], (7, 7), 2.0)
+    fr_blur = cv2.addWeighted(fr_blur, 0.55, np.full_like(fr_blur, 90), 0.45, 0)
+    res_hold = trk.update(fr_blur, dt=0.04, bg_shift_xy=(2.0, 1.0))
+    assert res_hold is not None
+    assert abs(res_hold["center"][0] - 323.0) <= 5.0
+
+
+def test_soldier_terminal_dive_no_uptilt_no_pullup_and_dive_throttle() -> None:
+    """Verify soldier dive ignores positive base_ref_y uptilt, blocks pull-up when ey>=0, and drops W throttle."""
+    from src.control.visual_homing import KamikazeHomingController
+
+    hc = KamikazeHomingController()
+    # Soldier at y=204 (24px below center) with base_ref_y=+0.048 must NOT subtract 0.048 uptilt -> dives crisply
+    sol_low = [{"bbox": (322.0, 198.0, 334.0, 210.0), "center": (328.0, 204.0), "confidence": 0.50, "class_name": "soldier", "zone": "outdoor"}]
+    out1 = hc.compute_acro_action(sol_low, (640, 360), dt=0.05, roll_deg=0.0, base_ref_y=0.048)
+    assert out1.error_xy[1] > 0.13
+    assert out1.forward < -0.35
+
+    # Next frame: soldier rises from y=204 -> y=184 (still below center, ey > 0, negative dey) -> must NOT pull nose UP
+    sol_mid = [{"bbox": (322.0, 178.0, 334.0, 190.0), "center": (328.0, 184.0), "confidence": 0.50, "class_name": "soldier", "zone": "outdoor"}]
+    out2 = hc.compute_acro_action(sol_mid, (640, 360), dt=0.05, roll_deg=0.0, base_ref_y=0.048)
+    assert out2.error_xy[1] > 0.0
+    assert out2.forward <= 0.0
+
+    # Harbor soldier W PWM cuts below 0.60 on dive (ey=0.15) and caps <= 0.78 on ey=-0.10
+    w_dive = KamikazeHomingController.compute_w_pwm_duty(
+        ey=0.15,
+        dey=0.0,
+        base_duty=0.70,
+        max_duty=0.78,
+        kp=0.95,
+        steep_dive_min_duty=0.32,
+        steep_dive_ey=0.12,
+    )
+    assert 0.32 <= w_dive < 0.58
+    w_cap = KamikazeHomingController.compute_w_pwm_duty(
+        ey=-0.10,
+        dey=0.0,
+        base_duty=0.70,
+        max_duty=0.78,
+        kp=0.95,
+        steep_dive_min_duty=0.32,
+        steep_dive_ey=0.12,
+    )
+    assert w_cap <= 0.78
+
+
+
 
 
 

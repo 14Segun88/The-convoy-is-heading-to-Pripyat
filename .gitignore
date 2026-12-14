@@ -46,3 +46,16 @@ drone_ai/data/yolo_dataset/dataset.yaml
 godot_sim/.godot/
 godot_sim/blender_assets/blend_sources/*.blend*
 godot_sim/blender_assets/osm_cache/*
+
+# Local backups, rollback archives, screen recordings & raw CC0 download caches
+_rollback_archive_*/
+_backup_before_*/
+*.mp4
+pripyat_defense/cc0_src_quaternius/downloads/
+pripyat_defense/cc0_src_quaternius/unpacked/
+pripyat_defense/megascans_src/
+pripyat_defense/weights/live_feeds/
+
+# Keep lightweight PPO / RL checkpoints in pripyat_defense/weights/
+!pripyat_defense/weights/
+!pripyat_defense/weights/*.pt

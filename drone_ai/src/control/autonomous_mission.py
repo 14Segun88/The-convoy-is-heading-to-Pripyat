@@ -27,7 +27,7 @@ DISTRICT_DEFAULT_BEARING_DEG: Dict[str, float] = {
 }
 
 _AUTOLOCK_BONUS: Dict[str, float] = {
-    "soldier": 0.20,
+    "soldier": 0.28,
     "vehicle": 0.15,
     "window_opening": 0.12,
     "boat": 0.0,
@@ -235,6 +235,101 @@ def estimate_horizon_y_norm(frame_rgb: np.ndarray) -> Optional[float]:
     return round(max(0.12, min(0.88, (y1 + idx * 2) / float(h))), 3)
 
 
+def estimate_horizon_roll_deg(frame_rgb: np.ndarray) -> Optional[float]:
+    """Estimate absolute bank angle in degrees from sky/ground horizon line, ignoring propeller blades.
+
+    Convention matches VisualRollEstimator:
+        - negative ``roll_deg``: horizon high on left, low on right (drone rolled LEFT)
+        - positive ``roll_deg``: horizon high on right, low on left (drone rolled RIGHT)
+    """
+    arr = np.asarray(frame_rgb)
+    if arr.ndim < 3:
+        return None
+    h, w = int(arr.shape[0]), int(arr.shape[1])
+    if h < 48 or w < 96 or int(arr.shape[2]) < 3:
+        return None
+
+    y1 = int(h * 0.08)
+    y2 = int(h * 0.88)
+    top_roi = arr[int(h * 0.08) : int(h * 0.24) : 2, int(w * 0.22) : int(w * 0.78) : 2, :3].astype(np.float32)
+    if top_roi.size == 0:
+        return None
+    tr, tg, tb = top_roi[..., 0], top_roi[..., 1], top_roi[..., 2]
+    tluma = 0.299 * tr + 0.587 * tg + 0.114 * tb
+    tsky = (
+        (tluma >= 108.0)
+        & (tr >= 90.0)
+        & (tg >= 105.0)
+        & (tb >= 135.0)
+        & ((tb - tr) >= 12.0)
+        & ((tb - tg) >= 5.0)
+        & ((tb - tr) <= 95.0)
+    )
+    if int(np.count_nonzero(tsky)) < 16:
+        return None
+    top_r = float(tr[tsky].mean())
+    top_luma = float(tluma[tsky].mean())
+
+    x_edges = np.linspace(int(w * 0.20), int(w * 0.80), 8).astype(int)
+    xs: list[float] = []
+    ys: list[float] = []
+    for k in range(7):
+        xa, xb = int(x_edges[k]), int(x_edges[k + 1])
+        if xb <= xa + 2:
+            continue
+        roi = arr[y1:y2:2, xa:xb:2, :3].astype(np.float32)
+        if roi.size == 0 or roi.shape[0] < 8:
+            continue
+        r, g, b = roi[..., 0], roi[..., 1], roi[..., 2]
+        luma = 0.299 * r + 0.587 * g + 0.114 * b
+        is_prop = (luma < 95.0) & (np.abs(b - r) < 28.0)
+        sky = (
+            (luma >= 108.0)
+            & (r >= 90.0)
+            & (g >= 105.0)
+            & (b >= 135.0)
+            & ((b - r) >= 12.0)
+            & ((b - g) >= 5.0)
+            & ((b - r) <= 95.0)
+            & (r >= (top_r - 24.0))
+            & (luma >= (top_luma - 24.0))
+        )
+        row_sky = sky.mean(axis=1)
+        if len(row_sky) < 8 or float(row_sky[:4].mean()) < 0.35:
+            continue
+        row_ground = ((~sky) & (~is_prop)).mean(axis=1)
+        idx: Optional[int] = None
+        for i in range(4, len(row_ground) - 4):
+            if float(row_ground[i : i + 5].mean()) >= 0.65 and float(row_sky[max(0, i - 6) : i].mean()) >= 0.35:
+                idx = i
+                break
+        if idx is None:
+            continue
+        hy_px = y1 + idx * 2
+        if int(h * 0.14) <= hy_px <= int(h * 0.82):
+            xs.append(0.5 * (xa + xb))
+            ys.append(float(hy_px))
+
+    if len(xs) < 4:
+        return None
+    xs_a = np.asarray(xs, dtype=np.float64)
+    ys_a = np.asarray(ys, dtype=np.float64)
+    slopes: list[float] = []
+    min_dx = float(w) * 0.12
+    for i in range(len(xs_a)):
+        for j in range(i + 1, len(xs_a)):
+            if abs(xs_a[j] - xs_a[i]) >= min_dx:
+                slopes.append(float((ys_a[j] - ys_a[i]) / (xs_a[j] - xs_a[i])))
+    if len(slopes) < 3:
+        return None
+    med_slope = float(np.median(slopes))
+    c_med = float(np.median(ys_a - med_slope * xs_a))
+    resid = float(np.median(np.abs(ys_a - (med_slope * xs_a + c_med))))
+    if resid > max(8.0, 0.03 * float(h)):
+        return None
+    return round(max(-55.0, min(55.0, -math.degrees(math.atan(med_slope)))), 2)
+
+
 class AutonomousMissionController:
     """Drives 2-stage District (>=50% switch) -> Detail YOLO navigation and terminal strike."""
 
@@ -257,6 +352,7 @@ class AutonomousMissionController:
         target_class: Optional[str] = None,
         min_district_switch_s: float = 0.0,
         detail_handoff_s: float = 0.0,
+        hover_loiter_s: float = 0.0,
     ) -> None:
         self.bearing_offset_deg = max(-45.0, min(45.0, float(bearing_offset_deg)))
         self.preferred_zone = preferred_zone if preferred_zone in ("outdoor", "indoor") else None
@@ -269,8 +365,8 @@ class AutonomousMissionController:
         self.target_horizon_y = max(0.30, min(0.70, float(target_horizon_y)))
         self.target_district = str(target_district).strip() if target_district else None
         self.district_rel_xy = (
-            max(0.25, min(0.75, float(district_rel_xy[0]))),
-            max(0.25, min(0.75, float(district_rel_xy[1]))),
+            max(0.10, min(0.90, float(district_rel_xy[0]))),
+            max(0.10, min(0.90, float(district_rel_xy[1]))),
         )
         self.district_switch_frac = max(0.20, min(0.90, float(district_switch_frac)))
         self.max_transit_pitch_down = max(0.05, float(max_transit_pitch_down))
@@ -278,6 +374,7 @@ class AutonomousMissionController:
         self.climb_duration_s = max(0.0, float(climb_duration_s))
         self.min_district_switch_s = max(0.0, float(min_district_switch_s))
         self.detail_handoff_s = max(0.0, float(detail_handoff_s))
+        self.hover_loiter_s = max(0.0, float(hover_loiter_s))
 
         self.turn_duration_s: float = min(2.2, abs(self.bearing_offset_deg) / self.yaw_rate_dps)
         if self.bearing_offset_deg > 2.5:
@@ -307,6 +404,7 @@ class AutonomousMissionController:
         self._last_detail_guide: Optional[Dict[str, Any]] = None
         self._last_detail_guide_elapsed: float = -1e9
         self._detail_entered_elapsed: Optional[float] = None
+        self._flare_pitch_done: float = 0.0
 
     @property
     def strike_locked(self) -> bool:
@@ -323,6 +421,16 @@ class AutonomousMissionController:
             and self.elapsed_s < self.climb_duration_s
             and not self._district_reached
             and not self._strike_locked
+        )
+
+    @property
+    def is_hover_loitering(self) -> bool:
+        return bool(
+            self.hover_loiter_s > 0.0
+            and self._district_reached
+            and not self._strike_locked
+            and self._detail_entered_elapsed is not None
+            and (self.elapsed_s - self._detail_entered_elapsed) < self.hover_loiter_s
         )
 
     @property
@@ -350,6 +458,15 @@ class AutonomousMissionController:
         self._last_detail_guide = None
         self._last_detail_guide_elapsed = -1e9
         self._detail_entered_elapsed = None
+        self._flare_pitch_done = 0.0
+
+    def _enter_detail_stage(self) -> None:
+        """Transition into detail/hover stage and reset flare/pitch budgets."""
+        self._district_reached = True
+        self._detail_entered_elapsed = self.elapsed_s
+        self._district_switch_streak = 0
+        self._transit_pitch_accum = 0.0
+        self._flare_pitch_done = 0.0
 
     def evaluate_district_guidance(
         self,
@@ -364,7 +481,12 @@ class AutonomousMissionController:
         frame_h = max(1.0, float(frame_size[1]))
 
         climbing_now = self.is_climbing
-        if climbing_now and self.elapsed_s < 0.8:
+        min_climb_lock_s = (
+            1.40
+            if (self.target_district == "district_2_harbor" and self.hover_loiter_s <= 0.0)
+            else 0.80
+        )
+        if climbing_now and self.elapsed_s < min_climb_lock_s:
             return None
 
         matches: list[Mapping[str, Any]] = []
@@ -419,10 +541,7 @@ class AutonomousMissionController:
                     or unconditional_handoff
                 )
             ):
-                self._district_reached = True
-                self._detail_entered_elapsed = self.elapsed_s
-                self._district_switch_streak = 0
-                self._transit_pitch_accum = 0.0
+                self._enter_detail_stage()
                 return None
             if (
                 self._last_district_det is not None
@@ -477,27 +596,26 @@ class AutonomousMissionController:
         conf = float(best.get("confidence", 0.0))
         det_dist_cls = str(best.get("class_name", self.target_district or "")).strip()
         is_pier_district = det_dist_cls in ("district_1_west_pier", "district_2_harbor")
-        eff_switch_frac = (
-            min(self.district_switch_frac, 0.32)
-            if is_pier_district
-            else self.district_switch_frac
-        )
-        if cy >= 0.625 * frame_h and self.elapsed_s >= max(6.0, self.min_district_switch_s):
-            eff_switch_frac = min(eff_switch_frac, 0.25)
-        if coverage >= eff_switch_frac and self.elapsed_s >= self.min_district_switch_s:
+        if self.target_district == "district_2_harbor" and self.hover_loiter_s > 0.0:
+            eff_switch_frac = min(self.district_switch_frac, 0.34)
+            eff_min_switch_s = max(7.0, self.min_district_switch_s)
+        else:
+            eff_switch_frac = (
+                min(self.district_switch_frac, 0.32)
+                if is_pier_district
+                else self.district_switch_frac
+            )
+            if cy >= 0.625 * frame_h and self.elapsed_s >= max(6.0, self.min_district_switch_s):
+                eff_switch_frac = min(eff_switch_frac, 0.25)
+            eff_min_switch_s = self.min_district_switch_s
+        if coverage >= eff_switch_frac and self.elapsed_s >= eff_min_switch_s:
             if cy <= 0.80 * frame_h and conf >= 0.35:
                 if conf >= 0.65:
-                    self._district_reached = True
-                    self._detail_entered_elapsed = self.elapsed_s
-                    self._district_switch_streak = 0
-                    self._transit_pitch_accum = 0.0
+                    self._enter_detail_stage()
                     return None
                 self._district_switch_streak += 1
                 if self._district_switch_streak >= 2:
-                    self._district_reached = True
-                    self._detail_entered_elapsed = self.elapsed_s
-                    self._district_switch_streak = 0
-                    self._transit_pitch_accum = 0.0
+                    self._enter_detail_stage()
                     return None
             else:
                 self._district_switch_streak = 0
@@ -508,15 +626,32 @@ class AutonomousMissionController:
                 and self.elapsed_s >= self.min_district_switch_s
                 and (self.elapsed_s - self._last_direct_district_elapsed) <= max(8.5, self.detail_handoff_s)
             ):
-                self._district_reached = True
-                self._detail_entered_elapsed = self.elapsed_s
-                self._district_switch_streak = 0
-                self._transit_pitch_accum = 0.0
+                self._enter_detail_stage()
                 return None
             self._district_switch_streak = 0
 
         aim_x = x1 + self.district_rel_xy[0] * bw
         aim_y = y1 + self.district_rel_xy[1] * bh
+        if (
+            self.target_district == "district_2_harbor"
+            and self.hover_loiter_s <= 0.0
+            and self._had_direct_district_lock >= 5
+            and self.elapsed_s >= 4.2
+            and self._last_district_det is not None
+            and (self.elapsed_s - self._last_district_elapsed) <= 0.9
+        ):
+            prev_bb = self._last_district_det.get("bbox")
+            prev_c = self._last_district_det.get("center")
+            if prev_c is not None and len(prev_c) >= 2:
+                prev_cx = float(prev_c[0])
+                prev_bw = (
+                    max(1.0, float(prev_bb[2]) - float(prev_bb[0]))
+                    if (prev_bb is not None and len(prev_bb) >= 4)
+                    else bw
+                )
+                if bw < 0.78 * prev_bw:
+                    aim_x = 0.85 * prev_cx + 0.15 * aim_x
+                aim_x = max(prev_cx - 10.0, min(prev_cx + 10.0, aim_x))
         res = {
             "bbox": (x1, y1, x2, y2),
             "center": (aim_x, aim_y),
@@ -539,6 +674,8 @@ class AutonomousMissionController:
     ) -> Optional[Dict[str, Any]]:
         """Guide descent along nearby buildings during detail stage with spatial hysteresis."""
         if self.stage != "detail":
+            return None
+        if self.target_district == "district_2_harbor" and self.preferred_zone != "indoor":
             return None
         frame_w = max(1.0, float(frame_size[0]))
         half_w = 0.5 * frame_w
@@ -606,6 +743,44 @@ class AutonomousMissionController:
         self._last_detail_guide_elapsed = self.elapsed_s
         return res
 
+    def evaluate_hover_boat_guide(
+        self,
+        detections: Sequence[Mapping[str, Any]],
+        frame_size: Tuple[int, int],
+    ) -> Optional[Dict[str, Any]]:
+        """Keep hovering nose aligned toward the Zone 2 harbor mouth using non-committing boat cues."""
+        if not self.is_hover_loitering:
+            return None
+        frame_w = max(1.0, float(frame_size[0]))
+        frame_h = max(1.0, float(frame_size[1]))
+        half_w = 0.5 * frame_w
+        half_h = 0.5 * frame_h
+        cands: list[Tuple[float, Mapping[str, Any]]] = []
+        for d in (detections or ()):
+            if str(d.get("class_name", "")).strip().lower() != "boat":
+                continue
+            conf = float(d.get("confidence", 0.0))
+            if conf < 0.35:
+                continue
+            bb = d.get("bbox")
+            if bb is None or len(bb) < 4:
+                continue
+            bw = max(0.0, float(bb[2]) - float(bb[0]))
+            bh = max(0.0, float(bb[3]) - float(bb[1]))
+            if bw < 18.0 or bh < 16.0:
+                continue
+            center = d.get("center")
+            cx = float(center[0]) if (center is not None and len(center) >= 2) else 0.5 * (float(bb[0]) + float(bb[2]))
+            cy = float(center[1]) if (center is not None and len(center) >= 2) else 0.5 * (float(bb[1]) + float(bb[3]))
+            ex = (cx - half_w) / half_w
+            ey = (cy - half_h) / half_h
+            if ex < -0.14 or ex > 0.12 or ey < -0.25 or ey > 0.65:
+                continue
+            cands.append((conf - 0.6 * abs(ex), d))
+        if not cands:
+            return None
+        return dict(max(cands, key=lambda item: item[0])[1])
+
     def evaluate_yolo_autolock(
         self,
         detections: Sequence[Mapping[str, Any]],
@@ -618,6 +793,11 @@ class AutonomousMissionController:
         half_h = 0.5 * frame_h
 
         strict_outdoor_soldier = self.target_class == "soldier" and self.preferred_zone == "outdoor"
+        detail_age = (
+            (self.elapsed_s - self._detail_entered_elapsed)
+            if self._detail_entered_elapsed is not None
+            else 99.0
+        )
         cands: list[Tuple[float, Dict[str, Any]]] = []
         for d in detections:
             cls_name = str(d.get("class_name", "")).strip().lower()
@@ -633,12 +813,45 @@ class AutonomousMissionController:
             ey = (cy - half_h) / half_h
             if abs(ex) > 0.78 or ey < -0.60 or ey > 0.78:
                 continue
+            if (
+                self.target_district == "district_2_harbor"
+                and self.preferred_zone != "indoor"
+                and cls_name == "boat"
+            ):
+                bb_c = d.get("bbox")
+                bw_c = max(0.0, float(bb_c[2]) - float(bb_c[0])) if (bb_c is not None and len(bb_c) >= 4) else 0.0
+                bh_c = max(0.0, float(bb_c[3]) - float(bb_c[1])) if (bb_c is not None and len(bb_c) >= 4) else 0.0
+                if bb_c is not None and len(bb_c) >= 4 and (bh_c < 16.0 or bw_c < 18.0):
+                    continue
+                if self.hover_loiter_s > 0.0:
+                    if ex < -0.16 or ex > 0.12:
+                        continue
+                    if self.is_hover_loitering:
+                        allow_close_fallback = (
+                            detail_age >= 3.0
+                            and (bw_c >= 45.0 or bh_c >= 24.0)
+                            and ey >= -0.08
+                        )
+                        if not allow_close_fallback:
+                            continue
+                else:
+                    if bb_c is not None and len(bb_c) >= 4 and bw_c < 1.02 * bh_c:
+                        continue
+                    if detail_age < 5.0 and ey < -0.08:
+                        continue
+                    if detail_age < 3.5 and (ex < -0.15 or ex > 0.12 or ey < 0.12 or ey > 0.45):
+                        continue
             conf = float(d.get("confidence", 0.0))
             if strict_outdoor_soldier and cls_name == "vehicle" and conf < 0.58:
                 continue
             if cls_name == "boat" and conf < max(self.auto_lock_conf, 0.42):
                 continue
-            min_req = max(0.24, self.auto_lock_conf - 0.04) if cls_name == "soldier" else self.auto_lock_conf
+            if self.is_hover_loitering and cls_name == "soldier":
+                min_req = min(0.26, max(0.24, self.auto_lock_conf - 0.09))
+            elif cls_name == "soldier":
+                min_req = max(0.24, self.auto_lock_conf - 0.04)
+            else:
+                min_req = self.auto_lock_conf
             if conf < min_req:
                 continue
             cands.append((math.hypot(ex, ey), dict(d)))
@@ -661,8 +874,29 @@ class AutonomousMissionController:
             extra = 0.25 if (strict_outdoor_soldier and cname == "soldier") else 0.0
             bb_d = det.get("bbox")
             bh_d = max(0.0, float(bb_d[3]) - float(bb_d[1])) if (bb_d is not None and len(bb_d) >= 4) else 0.0
-            size_bonus = min(0.32, 0.004 * bh_d) if cname in ("boat", "vehicle") else 0.0
-            return float(det.get("confidence", 0.0)) + _AUTOLOCK_BONUS.get(cname, 0.0) + extra + size_bonus - 0.8 * cdist
+            if strict_outdoor_soldier:
+                size_bonus = 0.0
+            elif cname in ("boat", "vehicle"):
+                size_bonus = min(0.10, 0.0015 * bh_d)
+            else:
+                size_bonus = 0.0
+            basin_bonus = 0.0
+            if cname == "boat" and self.target_district == "district_2_harbor" and self.target_class is None:
+                ex_d = (float(det["center"][0]) - half_w) / half_w
+                if -0.16 <= ex_d <= 0.05:
+                    basin_bonus = 0.12 + 0.10 * max(0.0, -ex_d)
+                elif ex_d > 0.05:
+                    basin_bonus = -0.35 * (ex_d - 0.05)
+                else:
+                    basin_bonus = -0.25 * (-0.16 - ex_d)
+            return (
+                float(det.get("confidence", 0.0))
+                + _AUTOLOCK_BONUS.get(cname, 0.0)
+                + extra
+                + size_bonus
+                + basin_bonus
+                - 0.8 * cdist
+            )
 
         best = max(cands, key=_rank)[1]
         best_conf = float(best.get("confidence", 0.0))
@@ -680,8 +914,12 @@ class AutonomousMissionController:
             self._hit_streak = 0
             self._last_cand_center = None
             return None
-        if strict_outdoor_soldier and best_cls == "soldier":
+        if self.is_hover_loitering and best_cls == "soldier":
+            instant_thr = min(self.instant_lock_conf, 0.28)
+        elif strict_outdoor_soldier and best_cls == "soldier":
             instant_thr = min(self.instant_lock_conf, 0.38)
+        elif best_cls == "soldier" and self.target_class in (None, "soldier"):
+            instant_thr = min(self.instant_lock_conf, 0.34)
         elif best_cls == "boat":
             instant_thr = max(self.instant_lock_conf, 0.56)
         else:
@@ -713,17 +951,20 @@ class AutonomousMissionController:
         max_fwd: float,
         target_hy: Optional[float] = None,
         max_down_override: Optional[float] = None,
+        deadband: float = 0.06,
+        max_up_override: Optional[float] = None,
     ) -> float:
         """Compute pitch-budgeted level-flight nose pitch toward target_hy (or target_horizon_y)."""
         hy = float(horizon_y_norm)
         ref_hy = self.target_horizon_y if target_hy is None else float(target_hy)
         h_err = hy - ref_hy
-        raw_fwd = max(min_fwd, min(max_fwd, -gain * h_err)) if abs(h_err) >= 0.06 else 0.0
+        raw_fwd = max(min_fwd, min(max_fwd, -gain * h_err)) if abs(h_err) >= float(deadband) else 0.0
         dt_scale = max(0.10, min(1.0, safe_dt / 0.25))
         max_down = self.max_transit_pitch_down if max_down_override is None else max(0.05, float(max_down_override))
+        max_up = self.max_transit_pitch_up if max_up_override is None else max(0.05, float(max_up_override))
         next_acc = max(
             -max_down,
-            min(self.max_transit_pitch_up, self._transit_pitch_accum + raw_fwd * dt_scale),
+            min(max_up, self._transit_pitch_accum + raw_fwd * dt_scale),
         )
         eff = next_acc - self._transit_pitch_accum
         self._transit_pitch_accum = next_acc
@@ -735,18 +976,25 @@ class AutonomousMissionController:
         roll_deg: Optional[float] = None,
         roll_rate_dps: float = 0.0,
         horizon_y_norm: Optional[float] = None,
+        guide_det: Optional[Mapping[str, Any]] = None,
     ) -> TransitStepOutput:
         """Compute horizon-bounded climb/transit control while scanning for district or detail targets."""
         safe_dt = max(1e-3, float(dt))
         climbing_now = self.is_climbing
         self.elapsed_s += safe_dt
         right = 0.0
-        if roll_deg is not None:
-            raw_r = -(0.055 * float(roll_deg) + 0.008 * float(roll_rate_dps))
-            right = max(-0.45, min(0.45, raw_r))
+        if climbing_now:
+            right = 0.0
+        elif roll_deg is not None:
+            if abs(float(roll_deg)) < 3.5 and abs(float(roll_rate_dps)) < 12.0:
+                right = 0.0
+            else:
+                raw_r = -(0.055 * float(roll_deg) + 0.008 * float(roll_rate_dps))
+                right = max(-0.45, min(0.45, raw_r))
 
         if climbing_now:
             self.phase = "climb"
+            low_sea_profile = self.hover_loiter_s > 0.0 and self.target_horizon_y < 0.52
             forward = 0.0
             if horizon_y_norm is not None:
                 forward = self._compute_horizon_pitch(
@@ -755,12 +1003,12 @@ class AutonomousMissionController:
                     gain=1.40,
                     min_fwd=-0.65,
                     max_fwd=0.45,
-                    target_hy=0.62,
+                    target_hy=(0.56 if low_sea_profile else 0.62),
                 )
             return TransitStepOutput(
                 forward=forward,
                 right=right,
-                up=max(0.84, self.cruise_throttle),
+                up=(max(0.78, self.cruise_throttle) if low_sea_profile else max(0.84, self.cruise_throttle)),
                 yaw=0.0,
                 phase=self.phase,
                 elapsed_s=self.elapsed_s,
@@ -768,6 +1016,76 @@ class AutonomousMissionController:
 
         if self._district_reached and self._detail_entered_elapsed is not None:
             detail_age = max(0.0, self.elapsed_s - self._detail_entered_elapsed)
+            if self.is_hover_loitering:
+                yaw = 0.0
+                ey_g: Optional[float] = None
+                if guide_det is not None:
+                    gc = guide_det.get("center")
+                    gb = guide_det.get("bbox")
+                    gcx: Optional[float] = None
+                    gcy: Optional[float] = None
+                    if gc is not None and len(gc) >= 2:
+                        gcx, gcy = float(gc[0]), float(gc[1])
+                    elif gb is not None and len(gb) >= 4:
+                        gcx = 0.5 * (float(gb[0]) + float(gb[2]))
+                        gcy = 0.5 * (float(gb[1]) + float(gb[3]))
+                    if gcx is not None:
+                        ex_g = max(-1.0, min(1.0, (gcx - 320.0) / 320.0))
+                        if abs(ex_g) >= 0.08:
+                            yaw = 0.20 if ex_g > 0.0 else -0.20
+                    if gcy is not None:
+                        ey_g = max(-1.0, min(1.0, (gcy - 180.0) / 180.0))
+                low_altitude_guard = bool(ey_g is not None and ey_g < -0.05)
+                if detail_age < 1.30:
+                    self.phase = "flare_brake"
+                    yaw = 0.0
+                    up = 0.0 if detail_age < 0.75 else 0.62
+                    if low_altitude_guard:
+                        up = max(up, 0.74)
+                    forward = (
+                        self._compute_horizon_pitch(
+                            float(horizon_y_norm),
+                            safe_dt,
+                            gain=3.4,
+                            min_fwd=-0.35,
+                            max_fwd=0.85,
+                            target_hy=0.78,
+                            max_up_override=4.5,
+                            deadband=0.03,
+                        )
+                        if horizon_y_norm is not None
+                        else 0.0
+                    )
+                else:
+                    self.phase = "hover_scan"
+                    target_hy = 0.58
+                    up = 0.58
+                    if low_altitude_guard:
+                        target_hy = max(target_hy, 0.72)
+                        up = max(up, 0.74)
+                    forward = (
+                        self._compute_horizon_pitch(
+                            float(horizon_y_norm),
+                            safe_dt,
+                            gain=2.2,
+                            min_fwd=-0.50,
+                            max_fwd=0.70,
+                            target_hy=target_hy,
+                            max_down_override=6.0,
+                            max_up_override=4.5,
+                            deadband=0.03,
+                        )
+                        if horizon_y_norm is not None
+                        else 0.0
+                    )
+                return TransitStepOutput(
+                    forward=forward,
+                    right=right,
+                    up=up,
+                    yaw=yaw,
+                    phase=self.phase,
+                    elapsed_s=self.elapsed_s,
+                )
             forward = (
                 self._compute_horizon_pitch(
                     float(horizon_y_norm),
@@ -868,9 +1186,19 @@ class AutonomousMissionController:
         det_cls = str(target_det.get("class_name", "")).strip()
         is_direct_district = det_cls in PORT_DISTRICT_CLASSES
 
-        yaw = max(-0.35, min(0.35, 0.65 * ex)) if abs(ex) >= 0.08 else 0.0
+        if is_direct_district and self.target_district == "district_2_harbor":
+            if abs(ex) >= 0.095:
+                yaw_mag = max(0.20, min(0.35, 0.20 + 0.50 * (abs(ex) - 0.095)))
+                yaw = yaw_mag if ex > 0.0 else -yaw_mag
+            else:
+                yaw = 0.0
+        else:
+            yaw = max(-0.35, min(0.35, 0.65 * ex)) if abs(ex) >= 0.08 else 0.0
         if roll_deg is not None:
-            right = max(-0.35, min(0.35, -(0.055 * float(roll_deg) + 0.008 * float(roll_rate_dps))))
+            if abs(float(roll_deg)) < 3.5 and abs(float(roll_rate_dps)) < 12.0:
+                right = 0.0
+            else:
+                right = max(-0.35, min(0.35, -(0.055 * float(roll_deg) + 0.008 * float(roll_rate_dps))))
         else:
             right = 0.0
 
@@ -894,17 +1222,31 @@ class AutonomousMissionController:
             base_hy = float(target_hy) if target_hy is not None else self.target_horizon_y
             eff_target_hy = max(0.32, min(base_hy, base_hy - 0.18 * ey))
         if eff_hy is not None:
+            min_pitch_down = (
+                -0.30
+                if (self.elapsed_s < 3.2 or (roll_deg is not None and abs(float(roll_deg)) > 7.5))
+                else -0.75
+            )
+            max_down_ovr = (
+                self.max_transit_pitch_down + 6.0
+                if (is_approach_bldg and ey > 0.20)
+                else None
+            )
             forward = self._compute_horizon_pitch(
                 eff_hy,
                 safe_dt,
                 gain=1.60,
-                min_fwd=-0.75,
+                min_fwd=min_pitch_down,
                 max_fwd=0.45,
                 target_hy=eff_target_hy,
-                max_down_override=(
-                    self.max_transit_pitch_down + 3.5 if (is_approach_bldg and ey > 0.20) else None
-                ),
+                max_down_override=max_down_ovr,
             )
+            if is_approach_bldg and ey > 0.22 and eff_hy >= 0.22:
+                vis_dive = max(-0.55, -0.85 * (ey - 0.15))
+                if forward > vis_dive:
+                    forward = vis_dive
+                if ey > 0.42:
+                    up = min(up, 0.58)
             if cruise_up_override is None and not low_nose_to_target and eff_hy > 0.76:
                 up = max(0.70, self.cruise_throttle - 0.08)
 

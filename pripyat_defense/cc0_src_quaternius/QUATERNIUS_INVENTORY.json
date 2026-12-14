@@ -1,0 +1,5544 @@
+{
+  "license": "CC0 1.0",
+  "packs": {
+    "ual": {
+      "url": "https://quaternius.itch.io/universal-animation-library",
+      "archives": [
+        "downloads\\ual\\Universal_Animation_Library_Standard_.zip"
+      ],
+      "unpacked_dir": "unpacked\\ual",
+      "model_file_count": 4
+    },
+    "ual2": {
+      "url": "https://quaternius.itch.io/universal-animation-library-2",
+      "archives": [
+        "downloads\\ual2\\Universal_Animation_Library_2_Standard_.zip"
+      ],
+      "unpacked_dir": "unpacked\\ual2",
+      "model_file_count": 6
+    },
+    "ubc": {
+      "url": "https://quaternius.itch.io/universal-base-characters",
+      "archives": [
+        "downloads\\ubc\\Universal_Base_Characters_Standard_.zip"
+      ],
+      "unpacked_dir": "unpacked\\ubc",
+      "model_file_count": 44
+    }
+  },
+  "files": [
+    {
+      "pack": "ual",
+      "rel_path": "unpacked/ual/Universal Animation Library[Standard]/Unity/UAL1_Standard.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual/Universal Animation Library[Standard]/Unity/UAL1_Standard.fbx",
+      "size_bytes": 23754684,
+      "actions": [
+        {
+          "name": "Armature|Armature|A_TPose",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Crouch_Fwd_Loop",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Crouch_Idle_Loop",
+          "frames": [
+            1.0,
+            89.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Dance_Loop",
+          "frames": [
+            1.0,
+            31.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Death01",
+          "frames": [
+            1.0,
+            73.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Driving_Loop",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Fixing_Kneeling",
+          "frames": [
+            1.0,
+            157.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Hit_Chest",
+          "frames": [
+            1.0,
+            11.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Hit_Head",
+          "frames": [
+            1.0,
+            14.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Talking_Loop",
+          "frames": [
+            1.0,
+            89.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Torch_Loop",
+          "frames": [
+            1.0,
+            39.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Interact",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Jog_Fwd_Loop",
+          "frames": [
+            1.0,
+            29.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Jump_Land",
+          "frames": [
+            1.0,
+            39.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Jump_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Jump_Start",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|PickUp_Table",
+          "frames": [
+            1.0,
+            26.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Aim_Down",
+          "frames": [
+            1.0,
+            6.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Aim_Neutral",
+          "frames": [
+            1.0,
+            6.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Aim_Up",
+          "frames": [
+            1.0,
+            6.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Idle_Loop",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Reload",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Shoot",
+          "frames": [
+            1.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Punch_Cross",
+          "frames": [
+            1.0,
+            31.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Punch_Jab",
+          "frames": [
+            1.0,
+            27.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Push_Loop",
+          "frames": [
+            1.0,
+            81.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Roll",
+          "frames": [
+            1.0,
+            45.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sitting_Enter",
+          "frames": [
+            1.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sitting_Exit",
+          "frames": [
+            1.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sitting_Idle_Loop",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sitting_Talking_Loop",
+          "frames": [
+            1.0,
+            89.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Spell_Simple_Enter",
+          "frames": [
+            1.0,
+            17.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Spell_Simple_Exit",
+          "frames": [
+            1.0,
+            14.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Spell_Simple_Idle_Loop",
+          "frames": [
+            1.0,
+            64.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Spell_Simple_Shoot",
+          "frames": [
+            1.0,
+            16.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sprint_Loop",
+          "frames": [
+            1.0,
+            21.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Swim_Fwd_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Swim_Idle_Loop",
+          "frames": [
+            1.0,
+            101.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Attack",
+          "frames": [
+            1.0,
+            47.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Idle",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Walk_Formal_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Walk_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        }
+      ],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Mannequin",
+          "tris": 13744,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ual",
+      "rel_path": "unpacked/ual/Universal Animation Library[Standard]/Unity/UAL1_Standard_RM.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual/Universal Animation Library[Standard]/Unity/UAL1_Standard_RM.fbx",
+      "size_bytes": 23767852,
+      "actions": [
+        {
+          "name": "Armature|Armature|A_TPose",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Crouch_Fwd_Loop",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Crouch_Idle_Loop",
+          "frames": [
+            1.0,
+            89.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Dance_Loop",
+          "frames": [
+            1.0,
+            31.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Death01",
+          "frames": [
+            1.0,
+            73.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Driving_Loop",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Fixing_Kneeling",
+          "frames": [
+            1.0,
+            157.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Hit_Chest",
+          "frames": [
+            1.0,
+            11.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Hit_Head",
+          "frames": [
+            1.0,
+            14.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Talking_Loop",
+          "frames": [
+            1.0,
+            89.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Torch_Loop",
+          "frames": [
+            1.0,
+            39.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Interact",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Jog_Fwd_Loop",
+          "frames": [
+            1.0,
+            29.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Jump_Land",
+          "frames": [
+            1.0,
+            39.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Jump_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Jump_Start",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|PickUp_Table",
+          "frames": [
+            1.0,
+            26.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Aim_Down",
+          "frames": [
+            1.0,
+            6.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Aim_Neutral",
+          "frames": [
+            1.0,
+            6.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Aim_Up",
+          "frames": [
+            1.0,
+            6.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Idle_Loop",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Reload",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Pistol_Shoot",
+          "frames": [
+            1.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Punch_Cross",
+          "frames": [
+            1.0,
+            31.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Punch_Jab",
+          "frames": [
+            1.0,
+            27.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Push_Loop",
+          "frames": [
+            1.0,
+            81.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Roll",
+          "frames": [
+            1.0,
+            45.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sitting_Enter",
+          "frames": [
+            1.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sitting_Exit",
+          "frames": [
+            1.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sitting_Idle_Loop",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sitting_Talking_Loop",
+          "frames": [
+            1.0,
+            89.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Spell_Simple_Enter",
+          "frames": [
+            1.0,
+            17.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Spell_Simple_Exit",
+          "frames": [
+            1.0,
+            14.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Spell_Simple_Idle_Loop",
+          "frames": [
+            1.0,
+            64.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Spell_Simple_Shoot",
+          "frames": [
+            1.0,
+            16.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sprint_Loop",
+          "frames": [
+            1.0,
+            21.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Swim_Fwd_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Swim_Idle_Loop",
+          "frames": [
+            1.0,
+            101.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Attack",
+          "frames": [
+            1.0,
+            47.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Idle",
+          "frames": [
+            1.0,
+            51.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Walk_Formal_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Walk_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        }
+      ],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Mannequin",
+          "tris": 13744,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ual",
+      "rel_path": "unpacked/ual/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+      "size_bytes": 7618436,
+      "actions": [
+        {
+          "name": "A_TPose",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Crouch_Fwd_Loop",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Crouch_Idle_Loop",
+          "frames": [
+            0.0,
+            70.4
+          ]
+        },
+        {
+          "name": "Dance_Loop",
+          "frames": [
+            0.0,
+            24.0
+          ]
+        },
+        {
+          "name": "Death01",
+          "frames": [
+            0.0,
+            57.6
+          ]
+        },
+        {
+          "name": "Driving_Loop",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Fixing_Kneeling",
+          "frames": [
+            0.0,
+            124.8
+          ]
+        },
+        {
+          "name": "Hit_Chest",
+          "frames": [
+            0.0,
+            8.0
+          ]
+        },
+        {
+          "name": "Hit_Head",
+          "frames": [
+            0.0,
+            10.4
+          ]
+        },
+        {
+          "name": "Idle_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Talking_Loop",
+          "frames": [
+            0.0,
+            70.4
+          ]
+        },
+        {
+          "name": "Idle_Torch_Loop",
+          "frames": [
+            0.0,
+            30.4
+          ]
+        },
+        {
+          "name": "Interact",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Jog_Fwd_Loop",
+          "frames": [
+            0.0,
+            22.4
+          ]
+        },
+        {
+          "name": "Jump_Land",
+          "frames": [
+            0.0,
+            30.4
+          ]
+        },
+        {
+          "name": "Jump_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Jump_Start",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "PickUp_Table",
+          "frames": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Pistol_Aim_Down",
+          "frames": [
+            0.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Pistol_Aim_Neutral",
+          "frames": [
+            0.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Pistol_Aim_Up",
+          "frames": [
+            0.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Pistol_Idle_Loop",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Pistol_Reload",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Pistol_Shoot",
+          "frames": [
+            0.0,
+            15.2
+          ]
+        },
+        {
+          "name": "Punch_Cross",
+          "frames": [
+            0.0,
+            24.0
+          ]
+        },
+        {
+          "name": "Punch_Jab",
+          "frames": [
+            0.0,
+            20.8
+          ]
+        },
+        {
+          "name": "Push_Loop",
+          "frames": [
+            0.0,
+            64.0
+          ]
+        },
+        {
+          "name": "Roll",
+          "frames": [
+            0.0,
+            35.2
+          ]
+        },
+        {
+          "name": "Sitting_Enter",
+          "frames": [
+            0.0,
+            31.2
+          ]
+        },
+        {
+          "name": "Sitting_Exit",
+          "frames": [
+            0.0,
+            24.8
+          ]
+        },
+        {
+          "name": "Sitting_Idle_Loop",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Sitting_Talking_Loop",
+          "frames": [
+            0.0,
+            70.4
+          ]
+        },
+        {
+          "name": "Spell_Simple_Enter",
+          "frames": [
+            0.0,
+            12.8
+          ]
+        },
+        {
+          "name": "Spell_Simple_Exit",
+          "frames": [
+            0.0,
+            10.4
+          ]
+        },
+        {
+          "name": "Spell_Simple_Idle_Loop",
+          "frames": [
+            0.0,
+            50.4
+          ]
+        },
+        {
+          "name": "Spell_Simple_Shoot",
+          "frames": [
+            0.0,
+            12.0
+          ]
+        },
+        {
+          "name": "Sprint_Loop",
+          "frames": [
+            0.0,
+            16.0
+          ]
+        },
+        {
+          "name": "Swim_Fwd_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Swim_Idle_Loop",
+          "frames": [
+            0.0,
+            80.0
+          ]
+        },
+        {
+          "name": "Sword_Attack",
+          "frames": [
+            0.0,
+            36.8
+          ]
+        },
+        {
+          "name": "Sword_Idle",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Walk_Formal_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Walk_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        }
+      ],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        },
+        {
+          "name": "Mannequin",
+          "tris": 13743,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ual",
+      "rel_path": "unpacked/ual/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb",
+      "size_bytes": 7620504,
+      "actions": [
+        {
+          "name": "A_TPose",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Crouch_Fwd_Loop",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Crouch_Idle_Loop",
+          "frames": [
+            0.0,
+            70.4
+          ]
+        },
+        {
+          "name": "Dance_Loop",
+          "frames": [
+            0.0,
+            24.0
+          ]
+        },
+        {
+          "name": "Death01",
+          "frames": [
+            0.0,
+            57.6
+          ]
+        },
+        {
+          "name": "Driving_Loop",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Fixing_Kneeling",
+          "frames": [
+            0.0,
+            124.8
+          ]
+        },
+        {
+          "name": "Hit_Chest",
+          "frames": [
+            0.0,
+            8.0
+          ]
+        },
+        {
+          "name": "Hit_Head",
+          "frames": [
+            0.0,
+            10.4
+          ]
+        },
+        {
+          "name": "Idle_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Talking_Loop",
+          "frames": [
+            0.0,
+            70.4
+          ]
+        },
+        {
+          "name": "Idle_Torch_Loop",
+          "frames": [
+            0.0,
+            30.4
+          ]
+        },
+        {
+          "name": "Interact",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Jog_Fwd_Loop",
+          "frames": [
+            0.0,
+            22.4
+          ]
+        },
+        {
+          "name": "Jump_Land",
+          "frames": [
+            0.0,
+            30.4
+          ]
+        },
+        {
+          "name": "Jump_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Jump_Start",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "PickUp_Table",
+          "frames": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Pistol_Aim_Down",
+          "frames": [
+            0.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Pistol_Aim_Neutral",
+          "frames": [
+            0.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Pistol_Aim_Up",
+          "frames": [
+            0.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Pistol_Idle_Loop",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Pistol_Reload",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Pistol_Shoot",
+          "frames": [
+            0.0,
+            15.2
+          ]
+        },
+        {
+          "name": "Punch_Cross",
+          "frames": [
+            0.0,
+            24.0
+          ]
+        },
+        {
+          "name": "Punch_Jab",
+          "frames": [
+            0.0,
+            20.8
+          ]
+        },
+        {
+          "name": "Push_Loop",
+          "frames": [
+            0.0,
+            64.0
+          ]
+        },
+        {
+          "name": "Roll",
+          "frames": [
+            0.0,
+            35.2
+          ]
+        },
+        {
+          "name": "Sitting_Enter",
+          "frames": [
+            0.0,
+            31.2
+          ]
+        },
+        {
+          "name": "Sitting_Exit",
+          "frames": [
+            0.0,
+            24.8
+          ]
+        },
+        {
+          "name": "Sitting_Idle_Loop",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Sitting_Talking_Loop",
+          "frames": [
+            0.0,
+            70.4
+          ]
+        },
+        {
+          "name": "Spell_Simple_Enter",
+          "frames": [
+            0.0,
+            12.8
+          ]
+        },
+        {
+          "name": "Spell_Simple_Exit",
+          "frames": [
+            0.0,
+            10.4
+          ]
+        },
+        {
+          "name": "Spell_Simple_Idle_Loop",
+          "frames": [
+            0.0,
+            50.4
+          ]
+        },
+        {
+          "name": "Spell_Simple_Shoot",
+          "frames": [
+            0.0,
+            12.0
+          ]
+        },
+        {
+          "name": "Sprint_Loop",
+          "frames": [
+            0.0,
+            16.0
+          ]
+        },
+        {
+          "name": "Swim_Fwd_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Swim_Idle_Loop",
+          "frames": [
+            0.0,
+            80.0
+          ]
+        },
+        {
+          "name": "Sword_Attack",
+          "frames": [
+            0.0,
+            36.8
+          ]
+        },
+        {
+          "name": "Sword_Idle",
+          "frames": [
+            0.0,
+            40.0
+          ]
+        },
+        {
+          "name": "Walk_Formal_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Walk_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        }
+      ],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        },
+        {
+          "name": "Mannequin",
+          "tris": 13743,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ual2",
+      "rel_path": "unpacked/ual2/Universal Animation Library 2[Standard]/Female Mannequin/Unity/Mannequin_F.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual2/Universal Animation Library 2[Standard]/Female Mannequin/Unity/Mannequin_F.fbx",
+      "size_bytes": 575100,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Mannequin_F",
+          "tris": 14612,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ual2",
+      "rel_path": "unpacked/ual2/Universal Animation Library 2[Standard]/Female Mannequin/Unreal-Godot/Mannequin_F.glb",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual2/Universal Animation Library 2[Standard]/Female Mannequin/Unreal-Godot/Mannequin_F.glb",
+      "size_bytes": 1442824,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        },
+        {
+          "name": "Mannequin_F",
+          "tris": 14612,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ual2",
+      "rel_path": "unpacked/ual2/Universal Animation Library 2[Standard]/Unity/UAL2_Standard.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual2/Universal Animation Library 2[Standard]/Unity/UAL2_Standard.fbx",
+      "size_bytes": 24778332,
+      "actions": [
+        {
+          "name": "Armature|Armature|A_TPose",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Chest_Open",
+          "frames": [
+            1.0,
+            42.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|ClimbUp_1m",
+          "frames": [
+            1.0,
+            21.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Consume",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Farm_Harvest",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Farm_PlantSeed",
+          "frames": [
+            1.0,
+            84.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Farm_Watering",
+          "frames": [
+            1.0,
+            115.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Hit_Knockback",
+          "frames": [
+            1.0,
+            26.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_FoldArms_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Lantern_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_No_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Rail_Call",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Rail_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Shield_Break",
+          "frames": [
+            1.0,
+            33.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Shield_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_TalkingPhone_Loop",
+          "frames": [
+            1.0,
+            89.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|LayToIdle",
+          "frames": [
+            1.0,
+            47.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Melee_Hook",
+          "frames": [
+            1.0,
+            15.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Melee_Hook_Rec",
+          "frames": [
+            1.0,
+            19.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|NinjaJump_Idle_Loop",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|NinjaJump_Land",
+          "frames": [
+            1.0,
+            39.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|NinjaJump_Start",
+          "frames": [
+            1.0,
+            30.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|OverhandThrow",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Shield_Dash",
+          "frames": [
+            1.0,
+            34.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Shield_OneShot",
+          "frames": [
+            1.0,
+            26.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Slide_Exit",
+          "frames": [
+            1.0,
+            16.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Slide_Loop",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Slide_Start",
+          "frames": [
+            1.0,
+            26.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Block",
+          "frames": [
+            1.0,
+            38.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Dash",
+          "frames": [
+            1.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Heavy_Combo",
+          "frames": [
+            1.0,
+            131.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_A",
+          "frames": [
+            1.0,
+            14.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_A_Rec",
+          "frames": [
+            1.0,
+            30.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_B",
+          "frames": [
+            1.0,
+            17.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_B_Rec",
+          "frames": [
+            1.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_C",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_Combo",
+          "frames": [
+            1.0,
+            91.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|TreeChopping_Loop",
+          "frames": [
+            1.0,
+            30.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Walk_Carry_Loop",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Yes",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Zombie_Idle_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Zombie_Scratch",
+          "frames": [
+            1.0,
+            55.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Zombie_Walk_Fwd_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        }
+      ],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Mannequin",
+          "tris": 13744,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ual2",
+      "rel_path": "unpacked/ual2/Universal Animation Library 2[Standard]/Unity/UAL2_Standard_RM.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual2/Universal Animation Library 2[Standard]/Unity/UAL2_Standard_RM.fbx",
+      "size_bytes": 24805740,
+      "actions": [
+        {
+          "name": "Armature|Armature|A_TPose",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Chest_Open",
+          "frames": [
+            1.0,
+            42.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|ClimbUp_1m",
+          "frames": [
+            1.0,
+            21.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Consume",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Farm_Harvest",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Farm_PlantSeed",
+          "frames": [
+            1.0,
+            84.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Farm_Watering",
+          "frames": [
+            1.0,
+            115.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Hit_Knockback",
+          "frames": [
+            1.0,
+            26.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_FoldArms_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Lantern_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_No_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Rail_Call",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Rail_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Shield_Break",
+          "frames": [
+            1.0,
+            33.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_Shield_Loop",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Idle_TalkingPhone_Loop",
+          "frames": [
+            1.0,
+            89.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|LayToIdle",
+          "frames": [
+            1.0,
+            47.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Melee_Hook",
+          "frames": [
+            1.0,
+            15.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Melee_Hook_Rec",
+          "frames": [
+            1.0,
+            19.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|NinjaJump_Idle_Loop",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|NinjaJump_Land",
+          "frames": [
+            1.0,
+            39.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|NinjaJump_Start",
+          "frames": [
+            1.0,
+            30.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|OverhandThrow",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Shield_Dash",
+          "frames": [
+            1.0,
+            34.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Shield_OneShot",
+          "frames": [
+            1.0,
+            26.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Slide_Exit",
+          "frames": [
+            1.0,
+            16.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Slide_Loop",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Slide_Start",
+          "frames": [
+            1.0,
+            26.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Block",
+          "frames": [
+            1.0,
+            38.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Dash",
+          "frames": [
+            1.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Heavy_Combo",
+          "frames": [
+            1.0,
+            131.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_A",
+          "frames": [
+            1.0,
+            14.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_A_Rec",
+          "frames": [
+            1.0,
+            30.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_B",
+          "frames": [
+            1.0,
+            17.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_B_Rec",
+          "frames": [
+            1.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_C",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Sword_Regular_Combo",
+          "frames": [
+            1.0,
+            91.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|TreeChopping_Loop",
+          "frames": [
+            1.0,
+            30.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Walk_Carry_Loop",
+          "frames": [
+            1.0,
+            61.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Yes",
+          "frames": [
+            1.0,
+            76.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Zombie_Idle_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Zombie_Scratch",
+          "frames": [
+            1.0,
+            55.0
+          ]
+        },
+        {
+          "name": "Armature|Armature|Zombie_Walk_Fwd_Loop",
+          "frames": [
+            1.0,
+            41.0
+          ]
+        }
+      ],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Mannequin",
+          "tris": 13744,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ual2",
+      "rel_path": "unpacked/ual2/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual2/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+      "size_bytes": 8091444,
+      "actions": [
+        {
+          "name": "A_TPose",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Chest_Open",
+          "frames": [
+            0.0,
+            32.8
+          ]
+        },
+        {
+          "name": "ClimbUp_1m",
+          "frames": [
+            0.0,
+            16.0
+          ]
+        },
+        {
+          "name": "Consume",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Farm_Harvest",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Farm_PlantSeed",
+          "frames": [
+            0.0,
+            66.4
+          ]
+        },
+        {
+          "name": "Farm_Watering",
+          "frames": [
+            0.0,
+            91.2
+          ]
+        },
+        {
+          "name": "Hit_Knockback",
+          "frames": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Idle_FoldArms_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Lantern_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_No_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Rail_Call",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Rail_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Shield_Break",
+          "frames": [
+            0.0,
+            25.6
+          ]
+        },
+        {
+          "name": "Idle_Shield_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_TalkingPhone_Loop",
+          "frames": [
+            0.0,
+            70.4
+          ]
+        },
+        {
+          "name": "LayToIdle",
+          "frames": [
+            0.0,
+            36.8
+          ]
+        },
+        {
+          "name": "Melee_Hook",
+          "frames": [
+            0.0,
+            11.2
+          ]
+        },
+        {
+          "name": "Melee_Hook_Rec",
+          "frames": [
+            0.0,
+            14.4
+          ]
+        },
+        {
+          "name": "NinjaJump_Idle_Loop",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "NinjaJump_Land",
+          "frames": [
+            0.0,
+            30.4
+          ]
+        },
+        {
+          "name": "NinjaJump_Start",
+          "frames": [
+            0.0,
+            23.2
+          ]
+        },
+        {
+          "name": "OverhandThrow",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Shield_Dash",
+          "frames": [
+            0.0,
+            26.4
+          ]
+        },
+        {
+          "name": "Shield_OneShot",
+          "frames": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Slide_Exit",
+          "frames": [
+            0.0,
+            12.0
+          ]
+        },
+        {
+          "name": "Slide_Loop",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Slide_Start",
+          "frames": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Sword_Block",
+          "frames": [
+            0.0,
+            29.6
+          ]
+        },
+        {
+          "name": "Sword_Dash",
+          "frames": [
+            0.0,
+            37.6
+          ]
+        },
+        {
+          "name": "Sword_Heavy_Combo",
+          "frames": [
+            0.0,
+            104.0
+          ]
+        },
+        {
+          "name": "Sword_Regular_A",
+          "frames": [
+            0.0,
+            10.4
+          ]
+        },
+        {
+          "name": "Sword_Regular_A_Rec",
+          "frames": [
+            0.0,
+            23.2
+          ]
+        },
+        {
+          "name": "Sword_Regular_B",
+          "frames": [
+            0.0,
+            12.8
+          ]
+        },
+        {
+          "name": "Sword_Regular_B_Rec",
+          "frames": [
+            0.0,
+            24.8
+          ]
+        },
+        {
+          "name": "Sword_Regular_C",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Sword_Regular_Combo",
+          "frames": [
+            0.0,
+            72.0
+          ]
+        },
+        {
+          "name": "TreeChopping_Loop",
+          "frames": [
+            0.0,
+            23.2
+          ]
+        },
+        {
+          "name": "Walk_Carry_Loop",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Yes",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Zombie_Idle_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Zombie_Scratch",
+          "frames": [
+            0.0,
+            43.2
+          ]
+        },
+        {
+          "name": "Zombie_Walk_Fwd_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        }
+      ],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        },
+        {
+          "name": "Mannequin",
+          "tris": 13743,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ual2",
+      "rel_path": "unpacked/ual2/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard_RM.glb",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ual2/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard_RM.glb",
+      "size_bytes": 8095936,
+      "actions": [
+        {
+          "name": "A_TPose",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Chest_Open",
+          "frames": [
+            0.0,
+            32.8
+          ]
+        },
+        {
+          "name": "ClimbUp_1m",
+          "frames": [
+            0.0,
+            16.0
+          ]
+        },
+        {
+          "name": "Consume",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Farm_Harvest",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Farm_PlantSeed",
+          "frames": [
+            0.0,
+            66.4
+          ]
+        },
+        {
+          "name": "Farm_Watering",
+          "frames": [
+            0.0,
+            91.2
+          ]
+        },
+        {
+          "name": "Hit_Knockback",
+          "frames": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Idle_FoldArms_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Lantern_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_No_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Rail_Call",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Rail_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_Shield_Break",
+          "frames": [
+            0.0,
+            25.6
+          ]
+        },
+        {
+          "name": "Idle_Shield_Loop",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Idle_TalkingPhone_Loop",
+          "frames": [
+            0.0,
+            70.4
+          ]
+        },
+        {
+          "name": "LayToIdle",
+          "frames": [
+            0.0,
+            36.8
+          ]
+        },
+        {
+          "name": "Melee_Hook",
+          "frames": [
+            0.0,
+            11.2
+          ]
+        },
+        {
+          "name": "Melee_Hook_Rec",
+          "frames": [
+            0.0,
+            14.4
+          ]
+        },
+        {
+          "name": "NinjaJump_Idle_Loop",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "NinjaJump_Land",
+          "frames": [
+            0.0,
+            30.4
+          ]
+        },
+        {
+          "name": "NinjaJump_Start",
+          "frames": [
+            0.0,
+            23.2
+          ]
+        },
+        {
+          "name": "OverhandThrow",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Shield_Dash",
+          "frames": [
+            0.0,
+            26.4
+          ]
+        },
+        {
+          "name": "Shield_OneShot",
+          "frames": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Slide_Exit",
+          "frames": [
+            0.0,
+            12.0
+          ]
+        },
+        {
+          "name": "Slide_Loop",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Slide_Start",
+          "frames": [
+            0.0,
+            20.0
+          ]
+        },
+        {
+          "name": "Sword_Block",
+          "frames": [
+            0.0,
+            29.6
+          ]
+        },
+        {
+          "name": "Sword_Dash",
+          "frames": [
+            0.0,
+            37.6
+          ]
+        },
+        {
+          "name": "Sword_Heavy_Combo",
+          "frames": [
+            0.0,
+            104.0
+          ]
+        },
+        {
+          "name": "Sword_Regular_A",
+          "frames": [
+            0.0,
+            10.4
+          ]
+        },
+        {
+          "name": "Sword_Regular_A_Rec",
+          "frames": [
+            0.0,
+            23.2
+          ]
+        },
+        {
+          "name": "Sword_Regular_B",
+          "frames": [
+            0.0,
+            12.8
+          ]
+        },
+        {
+          "name": "Sword_Regular_B_Rec",
+          "frames": [
+            0.0,
+            24.8
+          ]
+        },
+        {
+          "name": "Sword_Regular_C",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Sword_Regular_Combo",
+          "frames": [
+            0.0,
+            72.0
+          ]
+        },
+        {
+          "name": "TreeChopping_Loop",
+          "frames": [
+            0.0,
+            23.2
+          ]
+        },
+        {
+          "name": "Walk_Carry_Loop",
+          "frames": [
+            0.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Yes",
+          "frames": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Zombie_Idle_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        },
+        {
+          "name": "Zombie_Scratch",
+          "frames": [
+            0.0,
+            43.2
+          ]
+        },
+        {
+          "name": "Zombie_Walk_Fwd_Loop",
+          "frames": [
+            0.0,
+            32.0
+          ]
+        }
+      ],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        },
+        {
+          "name": "Mannequin",
+          "tris": 13743,
+          "mats": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf",
+      "size_bytes": 31656,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Eyebrows",
+          "tris": 1480,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        },
+        {
+          "name": "Eyes",
+          "tris": 768,
+          "mats": [
+            "MI_Eyes"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        },
+        {
+          "name": "Superhero_Female",
+          "tris": 12812,
+          "mats": [
+            "MI_Superhero_Female"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+      "size_bytes": 30989,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Eyebrows",
+          "tris": 984,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        },
+        {
+          "name": "Eyes",
+          "tris": 768,
+          "mats": [
+            "MI_Eyes"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        },
+        {
+          "name": "SuperHero_Male",
+          "tris": 12566,
+          "mats": [
+            "MI_Superhero_Male"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Base Characters/Unity/Superhero_Female_FullBody.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Base Characters/Unity/Superhero_Female_FullBody.fbx",
+      "size_bytes": 1006508,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Eyebrows",
+          "tris": 1480,
+          "mats": [
+            "MI_Eyes",
+            "MI_Hair_2"
+          ]
+        },
+        {
+          "name": "Eyes",
+          "tris": 768,
+          "mats": [
+            "MI_Eyes",
+            "MI_Hair_2"
+          ]
+        },
+        {
+          "name": "Superhero_Female",
+          "tris": 12812,
+          "mats": [
+            "MI_Superhero_Female"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Base Characters/Unity/Superhero_Male_FullBody.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Base Characters/Unity/Superhero_Male_FullBody.fbx",
+      "size_bytes": 826876,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Eyebrows",
+          "tris": 984,
+          "mats": [
+            "MI_Eyes",
+            "MI_Hair_1"
+          ]
+        },
+        {
+          "name": "Eyes",
+          "tris": 768,
+          "mats": [
+            "MI_Eyes",
+            "MI_Hair_1"
+          ]
+        },
+        {
+          "name": "SuperHero_Male",
+          "tris": 12566,
+          "mats": [
+            "MI_Superhero_Male"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Eyebrows_Female.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Eyebrows_Female.fbx",
+      "size_bytes": 73596,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Eyebrows_Female",
+          "tris": 1480,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Eyebrows_Regular.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Eyebrows_Regular.fbx",
+      "size_bytes": 47132,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Eyebrows_Regular",
+          "tris": 984,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Beard.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Beard.fbx",
+      "size_bytes": 48444,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Beard",
+          "tris": 1034,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Buns.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Buns.fbx",
+      "size_bytes": 135388,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Buns",
+          "tris": 3284,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Buzzed.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Buzzed.fbx",
+      "size_bytes": 45036,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Buzzed",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_BuzzedFemale.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_BuzzedFemale.fbx",
+      "size_bytes": 43004,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_BuzzedFemale",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Long.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Long.fbx",
+      "size_bytes": 125036,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Long",
+          "tris": 2906,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_SimpleParted.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_SimpleParted.fbx",
+      "size_bytes": 62668,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_SimpleParted",
+          "tris": 1301,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Eyebrows_Female.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Eyebrows_Female.fbx",
+      "size_bytes": 73548,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Eyebrows_Female",
+          "tris": 1480,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Eyebrows_Regular.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Eyebrows_Regular.fbx",
+      "size_bytes": 47276,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Eyebrows_Regular",
+          "tris": 984,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Beard.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Beard.fbx",
+      "size_bytes": 48540,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Beard",
+          "tris": 1034,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Buns.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Buns.fbx",
+      "size_bytes": 134476,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Buns",
+          "tris": 3284,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Buzzed.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Buzzed.fbx",
+      "size_bytes": 44716,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Buzzed",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_BuzzedFemale.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_BuzzedFemale.fbx",
+      "size_bytes": 43036,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_BuzzedFemale",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Long.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Long.fbx",
+      "size_bytes": 123612,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Long",
+          "tris": 2906,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_SimpleParted.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_SimpleParted.fbx",
+      "size_bytes": 61932,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_SimpleParted",
+          "tris": 1301,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Female.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Female.gltf",
+      "size_bytes": 2855,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Eyebrows_Female",
+          "tris": 1480,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Regular.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Regular.gltf",
+      "size_bytes": 2018,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Eyebrows_Regular",
+          "tris": 984,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Beard.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Beard.gltf",
+      "size_bytes": 2005,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Beard",
+          "tris": 1034,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buns.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buns.gltf",
+      "size_bytes": 2243,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Buns",
+          "tris": 3284,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buzzed.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buzzed.gltf",
+      "size_bytes": 2006,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Buzzed",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_BuzzedFemale.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_BuzzedFemale.gltf",
+      "size_bytes": 2191,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_BuzzedFemale",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Long.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Long.gltf",
+      "size_bytes": 2056,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_Long",
+          "tris": 2906,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_SimpleParted.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_SimpleParted.gltf",
+      "size_bytes": 2010,
+      "actions": [],
+      "bones": [],
+      "meshes": [
+        {
+          "name": "Hair_SimpleParted",
+          "tris": 1301,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Eyebrows_Female.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Eyebrows_Female.fbx",
+      "size_bytes": 194428,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Eyebrows_Female",
+          "tris": 1480,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Eyebrows_Regular.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Eyebrows_Regular.fbx",
+      "size_bytes": 168636,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Eyebrows_Regular",
+          "tris": 984,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Beard.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Beard.fbx",
+      "size_bytes": 169804,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_Beard",
+          "tris": 1034,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Buns.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Buns.fbx",
+      "size_bytes": 259420,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_Buns",
+          "tris": 3284,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Buzzed.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Buzzed.fbx",
+      "size_bytes": 165884,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_Buzzed",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_BuzzedFemale.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_BuzzedFemale.fbx",
+      "size_bytes": 164492,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_BuzzedFemale",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Long.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Long.fbx",
+      "size_bytes": 249404,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_Long",
+          "tris": 2906,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_SimpleParted.fbx",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_SimpleParted.fbx",
+      "size_bytes": 181628,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_SimpleParted",
+          "tris": 1301,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Female.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Female.gltf",
+      "size_bytes": 25053,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Eyebrows_Female",
+          "tris": 1480,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Regular.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Regular.gltf",
+      "size_bytes": 23117,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Eyebrows_Regular",
+          "tris": 984,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.gltf",
+      "size_bytes": 23104,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_Beard",
+          "tris": 1034,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.gltf",
+      "size_bytes": 23807,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_Buns",
+          "tris": 3284,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf",
+      "size_bytes": 23108,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_Buzzed",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.gltf",
+      "size_bytes": 23779,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_BuzzedFemale",
+          "tris": 830,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf",
+      "size_bytes": 23813,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_Long",
+          "tris": 2906,
+          "mats": [
+            "MI_Hair_2"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        }
+      ],
+      "error": null
+    },
+    {
+      "pack": "ubc",
+      "rel_path": "unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf",
+      "abs_path": "C:/Users/123/Desktop/\u041d\u0430\u0442\u0430\u043b\u044c\u044f \u043f\u0440\u043e\u0444/pripyat_defense/cc0_src_quaternius/unpacked/ubc/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf",
+      "size_bytes": 23114,
+      "actions": [],
+      "bones": [
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "neck_01",
+        "Head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "hand_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "index_04_leaf_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "middle_04_leaf_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "pinky_04_leaf_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "ring_04_leaf_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "thumb_04_leaf_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "hand_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "index_04_leaf_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "middle_04_leaf_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "pinky_04_leaf_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "ring_04_leaf_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "thumb_04_leaf_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "ball_leaf_l",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "ball_leaf_r"
+      ],
+      "meshes": [
+        {
+          "name": "Hair_SimpleParted",
+          "tris": 1301,
+          "mats": [
+            "MI_Hair_1"
+          ]
+        },
+        {
+          "name": "Icosphere",
+          "tris": 80,
+          "mats": []
+        }
+      ],
+      "error": null
+    }
+  ]
+}

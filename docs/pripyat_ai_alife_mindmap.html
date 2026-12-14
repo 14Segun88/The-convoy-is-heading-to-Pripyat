@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mind Map: Нейросети, Код ИИ и A-Life — Оборона Припяти (Р6)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --background: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --card-border: #293548;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #e2e8f0;
+      --placeholder: #64748b;
+      --primary: #38bdf8;
+      --primary-foreground: #0f172a;
+      --accent: #1e293b;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #38bdf8;
+      --chart-2: #f59e0b;
+      --chart-3: #22c55e;
+      --chart-4: #a855f7;
+    }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-size: 14px;
+    }
+    /* Offline Tailwind fallback rules */
+    .hidden { display: none !important; }
+    .min-h-screen { min-height: 100vh; }
+    .min-h-0 { min-height: 0; }
+    .min-w-0 { min-width: 0; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-2\.5 { gap: 10px; } .gap-3 { gap: 12px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-2\.5 > * + * { margin-top: 10px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .w-full { width: 100%; }
+    .w-2 { width: 8px; } .h-2 { height: 8px; }
+    .w-2\.5 { width: 10px; } .h-2\.5 { height: 10px; }
+    .w-5 { width: 20px; } .h-5 { height: 20px; }
+    .p-0\.5 { padding: 2px; } .p-2\.5 { padding: 10px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; }
+    .px-1\.5 { padding-left: 6px; padding-right: 6px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; }
+    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1 { padding-top: 4px; padding-bottom: 4px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+    .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .pt-1 { padding-top: 4px; } .pt-2 { padding-top: 8px; } .pb-2 { padding-bottom: 8px; }
+    .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mb-1 { margin-bottom: 4px; } .mb-1\.5 { margin-bottom: 6px; } .mx-auto { margin-left: auto; margin-right: auto; } .mx-1 { margin-left: 4px; margin-right: 4px; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { inset: 0; }
+    .bottom-3 { bottom: 12px; } .left-3 { left: 12px; }
+    .border { border: 1px solid var(--border); }
+    .border-b { border-bottom: 1px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-l { border-left: 1px solid var(--border); }
+    .border-l-2 { border-left: 2px solid var(--border); }
+    .rounded { border-radius: 4px; }
+    .rounded-md { border-radius: 6px; }
+    .rounded-lg { border-radius: 8px; }
+    .rounded-xl { border-radius: 12px; }
+    .rounded-full { border-radius: 9999px; }
+    .text-xs { font-size: 12px; line-height: 16px; }
+    .text-sm { font-size: 14px; line-height: 20px; }
+    .text-base { font-size: 16px; line-height: 24px; }
+    .font-semibold { font-weight: 600; }
+    .font-medium { font-weight: 500; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .leading-tight { line-height: 1.25; }
+    .leading-none { line-height: 1; }
+    .leading-relaxed { line-height: 1.5; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .select-none { user-select: none; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .max-w-\[1600px\] { max-width: 1600px; }
+    .min-h-\[540px\] { min-height: 540px; }
+    .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (min-width: 1024px) {
+      .lg\:flex-row { flex-direction: row !important; }
+      .lg\:flex { display: flex !important; }
+      .lg\:hidden { display: none !important; }
+      .lg\:w-\[410px\] { width: 410px !important; }
+      .lg\:min-h-\[640px\] { min-height: 640px !important; }
+      .lg\:border-t-0 { border-top: 0 !important; }
+      .lg\:border-l { border-left: 1px solid var(--border) !important; }
+    }
+    @media (min-width: 1280px) {
+      .xl\:w-\[440px\] { width: 440px !important; }
+    }
+
+    .mm-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .mm-scroll::-webkit-scrollbar-track { background: transparent; }
+    .mm-scroll::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+    .mm-canvas-grid {
+      background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .mm-node-card {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+    .mm-node-card:hover {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+    <!-- Header -->
+    <header class="border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
+      <div class="max-w-[1600px] mx-auto flex flex-col gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-semibold text-[var(--foreground)] tracking-tight">
+                Mind Map архитектуры ИИ и A-Life — «Оборона Припяти (Район Р6)»
+              </h1>
+              <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] font-mono">
+                UE 4.27 Python 3.7 + Host CUDA
+              </span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              Честное разделение: где работают обученные веса нейросетей (2 активные ML-модели), где — алгоритмический код и перехваты <code class="font-mono text-[var(--code-foreground)]">if/elif</code> (качественная оценка вклада ~70% тактики матки), и как устроен автономный A-Life гарнизона Р6.
+            </p>
+          </div>
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-1);"></span>
+              <span>Нейросети (ML)</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-2);"></span>
+              <span>Код ИИ и if/elif гибрид</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--content)]">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-3);"></span>
+              <span>A-Life гарнизона Р6</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+          <!-- Branch Filter Tabs -->
+          <div id="branchTabs" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
+            <button data-branch="all" class="branch-tab text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer">
+              Все 3 участка
+            </button>
+            <button data-branch="ml" class="branch-tab text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer">
+              1. Нейросети (ML)
+            </button>
+            <button data-branch="code" class="branch-tab text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer">
+              2. Код (Часть ИИ)
+            </button>
+            <button data-branch="alife" class="branch-tab text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer">
+              3. A-Life (Гарнизон Р6)
+            </button>
+          </div>
+
+          <!-- Search + View Switcher + Zoom -->
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <div class="relative min-w-[200px] sm:min-w-[240px]">
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Поиск: PPO, YOLO, РСП-30, Д-30, пикап..."
+                class="w-full text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+              />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+                title="Очистить поиск"
+              >✕</button>
+            </div>
+
+            <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5">
+              <button id="viewGraphBtn" type="button" class="text-xs font-medium px-2.5 py-1 rounded-md cursor-pointer transition-colors">
+                Граф Mind Map
+              </button>
+              <button id="viewCardsBtn" type="button" class="text-xs font-medium px-2.5 py-1 rounded-md cursor-pointer transition-colors">
+                Карточки по веткам
+              </button>
+            </div>
+
+            <div id="graphControls" class="flex items-center gap-1">
+              <button id="expandAllBtn" type="button" class="text-xs px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] cursor-pointer" title="Раскрыть все узлы">
+                + Все
+              </button>
+              <button id="collapseAllBtn" type="button" class="text-xs px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] cursor-pointer" title="Свернуть до веток">
+                − Ветки
+              </button>
+              <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--content)]">
+                <button id="zoomOutBtn" type="button" class="text-xs px-2 py-1.5 hover:bg-[var(--accent)] cursor-pointer" title="Отдалить">−</button>
+                <span id="zoomLabel" class="text-xs font-mono px-1.5 tabular-nums text-[var(--muted-foreground)]">100%</span>
+                <button id="zoomInBtn" type="button" class="text-xs px-2 py-1.5 hover:bg-[var(--accent)] cursor-pointer" title="Приблизить">+</button>
+                <button id="zoomResetBtn" type="button" class="text-xs px-2 py-1.5 border-l border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer" title="Центрировать">Сброс</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Diagram / Cards + Inspector -->
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0 max-w-[1600px] w-full mx-auto">
+      <!-- Left / Center Canvas or Cards -->
+      <section class="flex-1 min-w-0 flex flex-col p-3 sm:p-4 gap-3">
+        <!-- Quick Summary Strip -->
+        <div id="statsStrip" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">1. Нейросети (ML)</div>
+              <div class="text-xs font-semibold text-[var(--foreground)] truncate">YOLOv8 Р6 (9 кл.) + PPO матки (оценка ~30% роли)</div>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]" style="color: var(--chart-1);">2 активные модели</span>
+          </div>
+          <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">2. Код ИИ + гибрид</div>
+              <div class="text-xs font-semibold text-[var(--foreground)] truncate">3 перехвата if/elif, лучи, Д-30, 6-DOF FPV</div>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]" style="color: var(--chart-2);">~70% боя (оценка)</span>
+          </div>
+          <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">3. Система A-Life Р6</div>
+              <div class="text-xs font-semibold text-[var(--foreground)] truncate">РСП-30 (680/770м), укрытия, пикапы, 18 SK LOD</div>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]" style="color: var(--chart-3);">110+ ед.</span>
+          </div>
+        </div>
+
+        <!-- Graph Container -->
+        <div id="graphWrap" class="relative flex-1 min-h-[540px] lg:min-h-[640px] rounded-xl border border-[var(--border)] bg-[var(--card)] mm-canvas-grid overflow-hidden select-none">
+          <div id="panLayer" class="absolute inset-0 cursor-grab active:cursor-grabbing">
+            <div id="worldLayer" style="transform-origin: 0 0; position: absolute; left: 0; top: 0;">
+              <svg id="edgeSvg" style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none;"></svg>
+              <div id="nodesLayer" style="position: absolute; left: 0; top: 0;"></div>
+            </div>
+          </div>
+          <!-- Hint overlay -->
+          <div class="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-2">
+            <span class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] shadow-sm">
+              Клик по узлу — подробный разбор · Перетаскивание фона — сдвиг карты · Колесо мыши — зум
+            </span>
+          </div>
+        </div>
+
+        <!-- Cards View Container -->
+        <div id="cardsWrap" class="hidden flex-1 overflow-y-auto mm-scroll space-y-4"></div>
+      </section>
+
+      <!-- Master-Detail Inspector Panel (Side pane on lg+, Modal sheet on < lg) -->
+      <aside
+        id="inspectorModal"
+        class="hidden lg:flex lg:w-[410px] xl:w-[440px] shrink-0 border-t lg:border-t-0 lg:border-l border-[var(--border)] bg-[var(--card)] flex-col"
+      >
+        <div id="inspectorInner" class="flex-1 flex flex-col p-4 overflow-y-auto mm-scroll gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Mobile detail drawer backdrop -->
+  <div id="mobileBackdrop" class="hidden fixed inset-0 z-40 bg-black/50 lg:hidden"></div>
+
+  <script>
+    (function () {
+      const DOMAIN_META = {
+        root: {
+          label: "Архитектура проекта",
+          colorVar: "--primary",
+          badgeBg: "var(--content)",
+          badgeText: "var(--foreground)"
+        },
+        ml: {
+          label: "Нейросети (ML)",
+          colorVar: "--chart-1",
+          badgeBg: "var(--content)",
+          badgeText: "var(--chart-1)"
+        },
+        code: {
+          label: "Код ИИ и гибрид",
+          colorVar: "--chart-2",
+          badgeBg: "var(--content)",
+          badgeText: "var(--chart-2)"
+        },
+        alife: {
+          label: "A-Life гарнизона Р6",
+          colorVar: "--chart-3",
+          badgeBg: "var(--content)",
+          badgeText: "var(--chart-3)"
+        }
+      };
+
+      const STATUS_STYLE = {
+        "Честная нейросеть (CV по пикселям)": { colorVar: "--success" },
+        "Гибрид: 65% YOLO-луч + 35% 3D-точка": { colorVar: "--warning" },
+        "Нейросеть с коллапсом политики": { colorVar: "--warning" },
+        "Данные и архитектура ML": { colorVar: "--chart-1" },
+        "Жёсткий if/elif перехват поверх ML": { colorVar: "--error" },
+        "100% Алгоритмический код": { colorVar: "--chart-2" },
+        "Автономная механика A-Life": { colorVar: "--chart-3" },
+        "Оптимизация A-Life под FPS": { colorVar: "--chart-4" },
+        "Гибридная архитектура": { colorVar: "--primary" }
+      };
+
+      const NODES = {
+        root: {
+          id: "root",
+          domain: "root",
+          title: "ИИ и A-Life «Оборона Припяти — Р6»",
+          subtitle: "UE 4.27 Python 3.7.7 + Host Python 3.13 CUDA",
+          status: "Гибридная архитектура",
+          files: [
+            "pripyat_defense/launch_fps_defense.py",
+            "pripyat_defense/ue4_defense_runtime.py",
+            "pripyat_defense/match_telemetry_logger.py"
+          ],
+          inputs: "Игровой тик сцены UE 4.27 (60 Гц), координаты гарнизона Р6 (110 активных целей + 12 пассивных «Стугна-П»), действия игрока с АК-47/ГП-25 и захват экрана с GTX 1650.",
+          logic: "Система строго разделена на три слоя: 1) обученные нейросети (YOLOv8 для компьютерного зрения игрока и PPO Actor-Critic для БПЛА-матки), 2) алгоритмический код ИИ (перехваты if/elif, лучевые сканеры, баллистика Д-30, 6-DOF автопилот FPV), 3) автономный A-Life гарнизона Р6.",
+          outputs: "Синхронный PvE-бой на 5 минут, киллфид, живые трассеры, сигнальные ракеты РСП-30, разрушение 6-квартирных зон, запись ежесекундного JSON-отчёта матча.",
+          battleRole: "Автотест без игрока пробивает 96.4% зачистки за 5 минут за счёт синергии: по качественной архитектурной оценке ~30% вклада даёт PPO-выбор режима и уход за 770 м, а ~70% — доработка кодом (3 страховочных if/elif, мортирная траектория Д-30 и высокий заход FPV; прирост с 65.5% до 96.4% при неизменных весах PPO).",
+          children: ["trunk_ml", "trunk_code", "trunk_alife"]
+        },
+
+        // ===================== TRUNK 1: ML =====================
+        trunk_ml: {
+          id: "trunk_ml",
+          parent: "root",
+          domain: "ml",
+          title: "1. Нейросети (Обученные веса ML)",
+          subtitle: "2 реально активные модели: pripyat_p6_recon_v1 + PPO матки",
+          status: "Данные и архитектура ML",
+          files: [
+            "pripyat_defense/recon_yolo_live.py",
+            "pripyat_defense/train_mothership_ppo.py",
+            "pripyat_defense/weights/mothership_ppo.pt",
+            "pripyat_defense/weights/mothership_ppo_policy.json"
+          ],
+          inputs: "Сырые пиксели окна UE 4.27 (для YOLOv8 pripyat_p6_recon_v1) или 20-мерный нормированный вектор обстановки раз в секунду (для PPO БПЛА-матки).",
+          logic: "Фактически в рантайме Р6 запускаются ровно 2 обученные модели: pripyat_p6_recon_v1 на GTX 1650 (CUDA) в хостовом Python 3.13 (обслуживает и Разведчика [2], и очки FPV [3]) и экспорт PPO-матки в чистый Python 3.7 внутри UE4. Отдельная модель очков FPV и city_v1 в Р6 не активны.",
+          outputs: "Ограничивающие рамки 9 классов Р6 (YOLO) или вероятности выбора манёвра/удара и оценка ценности позиции V(s) (PPO).",
+          battleRole: "YOLOv8 честно работает «глазами» игрока (разведчик [2] и гибридное донаведение [F6]), а PPO задаёт базовую осторожную стратегию бота-матки (качественная оценка роли ~30%).",
+          children: ["ml_yolo_recon", "ml_yolo_fpv", "ml_ppo_mothership"]
+        },
+        ml_yolo_recon: {
+          id: "ml_yolo_recon",
+          parent: "trunk_ml",
+          domain: "ml",
+          title: "1.1 YOLOv8 Зрение Разведчика игрока",
+          subtitle: "Честная CV по пикселям: 9 классов Р6 (День + FLIR 1x–10x)",
+          status: "Честная нейросеть (CV по пикселям)",
+          files: [
+            "pripyat_defense/recon_yolo_live.py (L392-L400)",
+            "pripyat_defense/recon_artillery_fire_control.py (L419-L465)",
+            "D:/drone_ai_demos/models/yolo/pripyat_p6_recon_v1/weights/best.pt"
+          ],
+          inputs: "Чистый кадр окна UE 4.27, снятый через Win32 PrintWindow(..., PW_RENDERFULLCONTENT) или fallback mss без наложенного HUD.",
+          logic: "Детекция идёт строго по пикселям без чтения координат акторов. Из-за каскада if RECON_P6_STAGE1_MODEL.exists(): return в recon_yolo_live.py загружается только pripyat_p6_recon_v1 с 9 классами (highrise_9, wide_building, key_building, soldier, aa_system, pickup_aa, minigun, stugna_p, district_p6), а модель районов Р1–Р5 (pripyat_recon_city_v1) в резерве и фактически не вызывается.",
+          outputs: "Нормализованные рамки (u1, v1, u2, v2), 9 классов Р6 и 5-лучевая фотограмметрия по UV-рамке при вызове арты игроком.",
+          battleRole: "Работает исключительно у игрока в режиме Разведчика [2] на зуме 1x–10x до 700 м; районы Р1–Р5 при наличии pripyat_p6_recon_v1 не распознаются.",
+          children: []
+        },
+        ml_yolo_fpv: {
+          id: "ml_yolo_fpv",
+          parent: "trunk_ml",
+          domain: "ml",
+          title: "1.2 YOLOv8 Донаведение в очках FPV 4:3",
+          subtitle: "Откат на pripyat_p6_recon_v1 · Гибрид [F6]: 65% YOLO + 35% 3D",
+          status: "Гибрид: 65% YOLO-луч + 35% 3D-точка",
+          files: [
+            "pripyat_defense/recon_yolo_live.py (L387-L395, fallback -> pripyat_p6_recon_v1)",
+            "pripyat_defense/recon_fpv_kamikaze.py (L1910-L1929)"
+          ],
+          inputs: "Видеопоток 4:3 из очков FPV игрока [3] + 3D-позиция и дистанция dist_3d до текущей цели при активном автозахвате [F6].",
+          logic: "Файл pripyat_p6_kamikaze_v1/weights/best.pt физически отсутствует на диске — проверка FPV_P6_MODEL.exists() не проходит, поэтому очки молча используют ту же pripyat_p6_recon_v1. Терминальная доводка [F6] не чисто пиксельная: она смешивает 65% луча камеры по ошибке YOLO (wp_y на глубине dist_3d) + 35% истинной 3D-точки цели (wp * 0.35 + wp_y * 0.65).",
+          outputs: "Гибридная точка наведения для дрона игрока в очках [3].",
+          battleRole: "Рой FPV вражеской БПЛА-матки YOLO не использует вовсе: бот-матка не рендерит окна 4:3 ради сохранения FPS, его дроны летят по 3D-геометрии.",
+          children: []
+        },
+        ml_ppo_mothership: {
+          id: "ml_ppo_mothership",
+          parent: "trunk_ml",
+          domain: "ml",
+          title: "1.3 PPO Actor-Critic БПЛА-матки",
+          subtitle: "MLP 20 → 64 → 64 (Tanh) · 3 головы · ~0.5–0.65 мс",
+          status: "Нейросеть с коллапсом политики",
+          files: [
+            "pripyat_defense/train_mothership_ppo.py",
+            "pripyat_defense/weights/mothership_ppo.pt",
+            "pripyat_defense/weights/mothership_ppo_policy.json",
+            "pripyat_defense/mothership_bot_ai.py (PurePythonPPOPolicy)"
+          ],
+          inputs: "20 нормированных признаков состояния Р6 каждую 1.0 с (_build_ppo_obs).",
+          logic: "Обучена в PyTorch методом PPO+GAE (n_envs=6, rollout=150 с, Adam lr=3.5e-4, gamma=0.99, lambda=0.95, clip=0.20, ent=0.015). Для работы в UE 4.27 Python 3.7 без PyTorch веса выгружены в JSON-матрицы и выполняются чистым Python за ~0.50–0.65 мс/шаг.",
+          outputs: "Логиты 5 манёвров, логиты 6 огневых режимов и скалярная оценка V(s) (ppo_value в логах).",
+          battleRole: "В бенчмарке симулятора выбивает 94.75% (50/50 >= 80%). В реальном бою UE4 задаёт безопасную орбиту 808 м и режим удара, но требует страховочных правил кода.",
+          children: ["ml_ppo_obs", "ml_ppo_collapse"]
+        },
+        ml_ppo_obs: {
+          id: "ml_ppo_obs",
+          parent: "ml_ppo_mothership",
+          domain: "ml",
+          title: "1.3a Вектор входа PPO (20 признаков)",
+          subtitle: "Время, HP, скрытность 680/770м, БК и 4 квадранта",
+          status: "Данные и архитектура ML",
+          files: [
+            "pripyat_defense/train_mothership_ppo.py (L257-L279)",
+            "pripyat_defense/mothership_bot_ai.py (L322-L343)"
+          ],
+          inputs: "Состояние матча и разведданные по живым защитникам Р6.",
+          logic: "[0] t_left/300 · [1] HP/260 (в UE4 зажато 0..1, в симуляторе -0.5 при сбитии) · [2] (min_dist-680)/200 · [3] захват · [4] обстрел · [5] ракета РСП-30 · [6..7] sin/cos орбиты · [8] готовность Д-30 · [9] FPV ammo/12 · [10] FPV в воздухе/8 · [11] доля потерь Р6 · [12..15] неподавленные ПВО по 4 квадрантам · [16..19] плотность целей по 4 квадрантам.",
+          outputs: "Вектор float32[20] на вход первого линейного слоя 20 -> 64.",
+          battleRole: "Позволяет нейросети видеть, в каком секторе (СЗ, СВ, ЮЗ, ЮВ) больше всего живых ПВО, и когда пора уйти за 770 м.",
+          children: []
+        },
+        ml_ppo_collapse: {
+          id: "ml_ppo_collapse",
+          parent: "ml_ppo_mothership",
+          domain: "ml",
+          title: "1.3b Честный статус (Коллапс политики ~30% роли)",
+          subtitle: "В argmax: 100% УХОД +100м и 0% чистых пусков FPV",
+          status: "Нейросеть с коллапсом политики",
+          files: [
+            "pripyat_defense/train_mothership_ppo.py",
+            "pripyat_defense/mothership_bot_ai.py (L155-L156)"
+          ],
+          inputs: "Награды симулятора: +2.5 ПВО, +1.2 солдат, +0.35 срыв захвата >770м, -0.35 сбитый FPV, -8.0 потеря матки, +18.0 за 80%.",
+          logic: "В упрощённой среде отход за 770 м (действие 0) давал неуязвимость, 2.2x перезарядку FPV и при этом НЕ мешал сканировать дворы. Из-за этого и штрафа -0.35 за сбитые FPV при проверке в argmax сеть: 100% времени жмёт УХОД +100м, 68.9% жмёт ДОРАЗВЕДКА, 31.1% Д-30/комбо и 0.0% — чистый РОЙ FPV.",
+          outputs: "В игре смена орбиты и редкие чистые пуски появляются в основном за счёт сэмплинга с температурой temp=0.35 и перехватов кода.",
+          battleRole: "Это реальный, но перестраховавшийся PPO-агент: он идеально прячется от ботов (0 попаданий ПВО), а агрессивно дожимать зачистку за него приходится коду.",
+          children: []
+        },
+
+        // ===================== TRUNK 2: CODE AI =====================
+        trunk_code: {
+          id: "trunk_code",
+          parent: "root",
+          domain: "code",
+          title: "2. Алгоритмический ИИ (Код ~70% боя матки — оценка)",
+          subtitle: "Перехваты if/elif, лучи, баллистика Д-30 и 6-DOF FPV",
+          status: "100% Алгоритмический код",
+          files: [
+            "pripyat_defense/mothership_bot_ai.py",
+            "pripyat_defense/recon_artillery_fire_control.py",
+            "pripyat_defense/recon_fpv_kamikaze.py",
+            "pripyat_defense/p6_air_defense.py"
+          ],
+          inputs: "Выбранный PPO режим (move_idx, strike_idx), 3D-геометрия зданий UE 4.27 и массивы живых акторов.",
+          logic: "Именно этот слой превратил первые 65.5% и 72.7% прогонов (с теми же самыми весами PPO) в итоговые 96.4% зачистки в живом UE 4.27 PIE (отсюда экспертная оценка ~70% вклада кода).",
+          outputs: "Точные координаты залпов Д-30, траектории 12 FPV-дронов, упреждение огня ПВО/АК и страховочные решения.",
+          battleRole: "Выполняет всю пространственную геометрию, выбор конкретных целей и компенсацию коллапса PPO.",
+          children: ["code_overrides", "code_flir_rays", "code_d30", "code_fpv_acro", "code_bot_ballistics"]
+        },
+        code_overrides: {
+          id: "code_overrides",
+          parent: "trunk_code",
+          domain: "code",
+          title: "2.1 Три if/elif перехвата поверх PPO",
+          subtitle: "Жёсткие страховочные правила в mothership_bot_ai.py",
+          status: "Жёсткий if/elif перехват поверх ML",
+          files: [
+            "pripyat_defense/mothership_bot_ai.py (L364-L365, L856-L858, L862-L863)"
+          ],
+          inputs: "Текущие решения ppo_move_idx, ppo_strike_idx, HP матки, таймеры next_arty_t, next_fpv_t и остаток FPV.",
+          logic: "1) L364-L365: если матка под обстрелом/захватом и HP < 175 -> принудительно m_idx = 0 (УХОД +100м). 2) L856-L858: если Д-30 откатилась + 3.0 с, а PPO всё ещё в ДОРАЗВЕДКА -> принудительный залп Д-30 ПВО (SEAD). 3) L862-L863: если fpv.ammo >= 8 и прошло +4.0 с -> принудительный пуск роя из 5 FPV на зачистку.",
+          outputs: "Гарантированная высокая плотность огня и зачистка, даже когда нейросеть уходит в пассивное ожидание.",
+          battleRole: "Критическая часть гибрида: в автотесте на 96.4% чистое действие «РОЙ FPV -> ЗАЧИСТКА» PPO не выбрал ни разу — весь сброс роёв вытянули комбо и правило L862.",
+          children: []
+        },
+        code_flir_rays: {
+          id: "code_flir_rays",
+          parent: "trunk_code",
+          domain: "code",
+          title: "2.2 3D-лучевой FLIR-сканер матки",
+          subtitle: "LineTraceSingle до 1450 м каждые 0.20–0.32 с",
+          status: "100% Алгоритмический код",
+          files: [
+            "pripyat_defense/mothership_bot_ai.py (_scan_sensor, L846-L850)"
+          ],
+          inputs: "Координаты БПЛА-матки, список защитников Р6 и позиция игрока с АК-47.",
+          logic: "Вместо тяжелого YOLO-рендера бот-матка пускает от 2 до 4 3D-лучей line_trace_single за такт на дальность до 1450 м с круговой орбиты (разблокированные 360°), обновляя память locked_targets и запоминая последнее место игрока.",
+          outputs: "Таблица подтверждённых целей {x, y, z, cls, surface, obj} с отметками времени.",
+          battleRole: "Обеспечивает точное целеуказание для Д-30 и FPV без падения FPS.",
+          children: []
+        },
+        code_d30: {
+          id: "code_d30",
+          parent: "trunk_code",
+          domain: "code",
+          title: "2.3 Кластеризация и баллистика 122-мм Д-30",
+          subtitle: "Угол 84.3°, сноп 26–78 м, осколки до 24.0 м, подавление 15–25 с",
+          status: "100% Алгоритмический код",
+          files: [
+            "pripyat_defense/mothership_bot_ai.py (_try_call_bot_artillery)",
+            "pripyat_defense/recon_artillery_fire_control.py (L337-L343, L866, L883)"
+          ],
+          inputs: "locked_targets из FLIR-сканера + режим удара (SEAD по ПВО или по пехоте).",
+          logic: "Ищет самый плотный кластер целей в радиусе 26–78 м (расширение снопа в поздней фазе боя), при перекрытии крышами 9-этажек переходит на крутую мортирную траекторию 84.3°, выпускает 7–11 снарядов на 1-й стадии пристрелки и 8–12 со 2-й (до 1 взрыва/кадр против фризов).",
+          outputs: "Поражение зоны 6 квартир в домах, 3-зонные осколки 6.5 / 16.5 / 24.0 м, подавление ПВО на 15–21 с и пехоты на 18–25 с, воронки и тревога A-Life on_threat.",
+          battleRole: "Даёт около 70% всех фрагов в матче (~73 из 106 в автотесте) и вскрывает оборону ПВО перед заходом FPV.",
+          children: []
+        },
+        code_fpv_acro: {
+          id: "code_fpv_acro",
+          parent: "trunk_code",
+          domain: "code",
+          title: "2.4 6-DOF Acro автопилот и перенацеливание FPV",
+          subtitle: "12 подвесов, эшелон 44–58 м, игнор крон, пике <= 22 м",
+          status: "100% Алгоритмический код",
+          files: [
+            "pripyat_defense/mothership_bot_ai.py (L551)",
+            "pripyat_defense/recon_fpv_kamikaze.py (L1826-L1904)",
+            "pripyat_defense/fpv_acro_physics.py"
+          ],
+          inputs: "Список целей из locked_targets или позиция игрока (матка замечает игрока на 560 м в приседе / 780 м стоя; летящий FPV обновляет его 3D-точку до 4.5 м).",
+          logic: "После сброса с 12 подкрыльевых пилонов дрон летит на физической 6-DOF модели квадрокоптера на высоте 44–58 м (обходя 34-метровые 9-этажки и игнорируя грубые боксы деревьев Pripyat_Trees_), затем отвесно пикирует с <= 22 м во двор или влетает в окно по нормали. Если цель убила арта — перенацеливается в полёте.",
+          outputs: "Кумулятивный подрыв БЧ ПГ-7ВЛ на высоте цели/окна и срабатывание киллфида.",
+          battleRole: "Зачищает точечные цели за домами, в окнах и охотится за игроком.",
+          children: []
+        },
+        code_bot_ballistics: {
+          id: "code_bot_ballistics",
+          parent: "trunk_code",
+          domain: "code",
+          title: "2.5 Баллистический вычислитель огня ботов",
+          subtitle: "Упреждение gauss(0.88, 0.22), 1.5/3.5 км, звук d/343 м/с",
+          status: "100% Алгоритмический код",
+          files: [
+            "pripyat_defense/p6_air_defense.py (fire_ballistic_round, _step_active_tracers)"
+          ],
+          inputs: "Координаты и вектор скорости дрона-цели, статус подавления стрелка или повреждения установки ПВО.",
+          logic: "Считает упреждение с человеческой ошибкой и угловым рассеиванием (выше при подавлении). Проверяет честное 3D-сближение отрезка полёта трассера с целью (_seg_point_dist) и скорость уклонения. Акустика задерживается на d / 343 м/с.",
+          outputs: "Реалистичный рой трассеров до 1500 м (АК-47) и 3500 м (ЗУ-23 / Вулкан) и вероятностное попадание (p_hit=0.21 по малому FPV при пузыре 145 см).",
+          battleRole: "Исключает «аимбот»-лазеры ботов, делая возможным уклонение на скорости >18 м/с и уход за 770 м.",
+          children: []
+        },
+
+        // ===================== TRUNK 3: A-LIFE =====================
+        trunk_alife: {
+          id: "trunk_alife",
+          parent: "root",
+          domain: "alife",
+          title: "3. Система A-Life (Гарнизон Р6 — 110+ бойцов)",
+          subtitle: "Автономное поведение 72 солдат + 38 ПВО (+ 12 Стугна-П)",
+          status: "Автономная механика A-Life",
+          files: [
+            "pripyat_defense/p6_infantry_ai.py",
+            "pripyat_defense/p6_air_defense.py",
+            "pripyat_defense/p6_sandbox_setup.py"
+          ],
+          inputs: "5-минутный отсчёт боя, 3D-позиции дронов, вспышки сигнальных ракет и события взрывов on_threat.",
+          logic: "Бойцы и расчёты ПВО живут по локальным правилам восприятия и выживания: выдвигаются с севера, штурмуют этажи, пускают сигнальные ракеты при обнаружении разведчика, прячутся от взрывов и берегут патроны.",
+          outputs: "Живое рассредоточение по дворам, окнам и крышам, реакция на обстрел и передислокация пикапов.",
+          battleRole: "Создаёт реалистичное сопротивление без «всезнания» ботов и без удара по FPS.",
+          children: [
+            "alife_dispersal",
+            "alife_flare",
+            "alife_cover",
+            "alife_pickups",
+            "alife_logistics",
+            "alife_lod"
+          ]
+        },
+        alife_dispersal: {
+          id: "alife_dispersal",
+          parent: "trunk_alife",
+          domain: "alife",
+          title: "3.1 Старт с севера, рассредоточение и 3D-лестницы",
+          subtitle: "Индивидуальные задержки старта, подъём по лестницам 3.6 м/с",
+          status: "Автономная механика A-Life",
+          files: [
+            "pripyat_defense/p6_infantry_ai.py (_schedule_initial_dispersal L320-L355, _finish_stair_segment)"
+          ],
+          inputs: "Слоты района Р6 (земля, дверные проёмы, окна, балконы, крыши) и NavMesh.",
+          logic: "Реально при старте работает _schedule_initial_dispersal(): поэлементное выдвижение с севера с индивидуальными задержками (0.20 + (idx % 12)*0.65 с для расчётов ПВО в Sprint/TacJog и 1.4 + (idx % 20)*1.15 с для пехоты в 6 походках). Метод order_squad_move (перекаты парами с задержкой 2 с) есть в файле как неиспользуемый мёртвый код. Дойдя до дома, бойцы идут по лестницам CLIMB_STAIRS / DESCEND_STAIRS со скоростью 360 см/с; окна проверяются по нормали фасада win_norm.",
+          outputs: "Занятая круговая оборона в зданиях, на крышах и во дворах Р6.",
+          battleRole: "Делает позиции живыми и непредсказуемыми каждый запуск (с учётом seed).",
+          children: []
+        },
+        alife_flare: {
+          id: "alife_flare",
+          parent: "trunk_alife",
+          domain: "alife",
+          title: "3.2 Цепочка тревоги и сигнальной ракеты РСП-30",
+          subtitle: "680 м поиск -> РСП-30 (22 с) -> конус 54.5° -> огонь <= 770 м",
+          status: "Автономная механика A-Life",
+          files: [
+            "pripyat_defense/p6_infantry_ai.py (_react_to_visible_drones, _update_flare_tracking, L1261)",
+            "pripyat_defense/p6_air_defense.py (L958, RECON_FIRST_SPOT=68000, VISUAL_LOSS=77000)"
+          ],
+          inputs: "3D-дистанция до матки/FPV и проверка прямой видимости line_trace_single.",
+          logic: "1) В дозоре (PATROL) матка не видна дальше 680 м. 2) Первый заметивший на <= 680 м запускает 3D-ракету РСП-30 (горит 22 с). 3) Остальные проверяют 3D LOS на ракету (TRACKING_FLARE), ждут 0.45–0.90 с и ищут цель в конусе 54.5° (ENGAGING_RECON). Захват и открытие огня жёстко ограничены <= 770 м по матке и <= 460 м (ПВО по ракете) / <= 320 м (ПВО без ракеты) / <= 290 м (АК) по FPV — 1.5 и 3.5 км это лишь макс. баллистика трассера.",
+          outputs: "Реалистичное целеуказание по небу без мгновенного читерского фокуса всех 110 ботов.",
+          battleRole: "Уход матки за > 770 м (+100 м) мгновенно рвёт захват с 0 попаданий от ботов ПВО.",
+          children: []
+        },
+        alife_cover: {
+          id: "alife_cover",
+          parent: "trunk_alife",
+          domain: "alife",
+          title: "3.3 Реакция на взрывы, Hot Zones и смена укрытий",
+          subtitle: "Опасная зона 28 с, уход в air_cover 14–42 м, смена крыла дома",
+          status: "Автономная механика A-Life",
+          files: [
+            "pripyat_defense/p6_infantry_ai.py (on_threat, _relocate_agent_from_threat, _trigger_squad_drone_cover)"
+          ],
+          inputs: "Координаты разрыва Д-30 / FPV (радиус тревоги 32 м) или прямой визуальный контакт с дроном.",
+          logic: "Точка прилёта заносится в hot_zones на 28 с. Наземные солдаты делают рывок CombatRoll / CombatDash / TacSlide и бегут (1 NavMesh-запрос/кадр без фризов) в незанятые укрытия с защитой от неба (air_cover) в 14–42 м. Солдаты на крышах и в окнах пригибаются, затем спускаются по лестнице и меняют позицию. Замеченный дрон заставляет до 4 соседних бойцов занять укрытие.",
+          outputs: "Смена позиций после первых снарядов (alife_relocations) вместо статичного стояния под артой.",
+          battleRole: "Заставляет артиллерию и матку учитывать рассеивание и смену укрытий выживших.",
+          children: []
+        },
+        alife_pickups: {
+          id: "alife_pickups",
+          parent: "trunk_alife",
+          domain: "alife",
+          title: "3.4 Передислокация мобильных пикапов ПВО",
+          subtitle: "Смена огневой точки Toyota ЗУ-23 по дорогам (18–95 м)",
+          status: "Автономная механика A-Life",
+          files: [
+            "pripyat_defense/p6_air_defense.py (on_threat, _step_pickup_relocation)"
+          ],
+          inputs: "Близкий взрыв (<= 42 м от пикапа), дорожные точки p6_pickup_road_spots и статус стрелка в кузове.",
+          logic: "Если пикап попал под артобстрел и его стрелок жив, менеджер ПВО находит безопасную точку на дороге в 18–95 м от себя и >= 26 м от воронки, строит NavMesh-маршрут и перегоняет машину вместе с турелью и стрелком.",
+          outputs: "Живое перемещение мобильной ПВО по улицам Р6.",
+          battleRole: "Не даёт повторным артналётам автоматически добивать уцелевший пикап по старой метке.",
+          children: []
+        },
+        alife_logistics: {
+          id: "alife_logistics",
+          parent: "trunk_alife",
+          domain: "alife",
+          title: "3.5 Боекомплект 4×, перезарядка и смена ролей",
+          subtitle: "4 рожка АК / 4 короба ПВО + резерв 12 ПТРК «Стугна-П»",
+          status: "Автономная механика A-Life",
+          files: [
+            "pripyat_defense/p6_infantry_ai.py (_start_ak_reload, _step_ak_combat_agent)",
+            "pripyat_defense/p6_air_defense.py (_start_aa_reload, _step_reload_anim)"
+          ],
+          inputs: "Счётчики патронов/коробов и целостность турелей ЗУ-23 / Вулкан.",
+          logic: "У солдат 4 магазина АК по 30 патр. (перезарядка 2.15 с с анимацией Reload). У расчётов ЗУ-23 (40 патр.) и Вулкан (60 патр.) — 4 короба и синхронная анимация перезарядки турели и стрелка (AAReload 3.60 с). Когда турель разбита или короба кончились, расчёт переходит на личный АК-47. Все 12 «Стугна-П» оставлены пассивными.",
+          outputs: "Реальные паузы в стрельбе ПВО и плавный переход расчётов в стрелковый бой.",
+          battleRole: "Создаёт «окна уязвимости» для подлёта FPV в момент перезарядки расчётов.",
+          children: []
+        },
+        alife_lod: {
+          id: "alife_lod",
+          parent: "trunk_alife",
+          domain: "alife",
+          title: "3.6 Фоновые патрули и пул FPS (18 SK LOD)",
+          subtitle: "12 срезов THINK_SLICES, анти-скучивание 1.56 м, тела Death 4.5 с",
+          status: "Оптимизация A-Life под FPS",
+          files: [
+            "pripyat_defense/p6_infantry_ai.py (MAX_ONLINE=18, _swap_online_pool, _step_alife_patrols)"
+          ],
+          inputs: "Координаты всех 72+ агентов пехоты и позиция камеры игрока / дрона.",
+          logic: "Вне тревоги солдаты каждые 16–30 с патрулируют двор (бюджет: 1 запрос NavMesh в 1.2 с) и раздвигаются на >= 1.56 м от наложений. Вся логика крутится в 12 тактовых срезах в памяти, а 18 скелетных мешей (MAX_ONLINE=18) динамически передаются ближайшим к камере бойцам (+ до 6 видимых тел Death на 4.5 с).",
+          outputs: "Плавное оживление всего района при умеренных затратах CPU/GPU.",
+          battleRole: "В живом матче с игроком (match_20261214_153924.json) даёт средний FPS 37.2 (в автотестах без игрока 66.8–71.8), но при массированных сериях разрывов бывают просадки (p10 = 21.9, min = 10.7 FPS).",
+          children: []
+        }
+      };
+
+      // State
+      let state = {
+        branch: "all",
+        view: "graph", // "graph" | "cards"
+        search: "",
+        selectedId: "root",
+        expanded: {
+          root: true,
+          trunk_ml: true,
+          ml_ppo_mothership: true,
+          trunk_code: true,
+          trunk_alife: true
+        },
+        zoom: 0.86,
+        panX: 28,
+        panY: 28,
+        mobileDetailOpen: false
+      };
+
+      // DOM elements
+      const branchTabs = document.querySelectorAll(".branch-tab");
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const viewGraphBtn = document.getElementById("viewGraphBtn");
+      const viewCardsBtn = document.getElementById("viewCardsBtn");
+      const graphControls = document.getElementById("graphControls");
+      const graphWrap = document.getElementById("graphWrap");
+      const cardsWrap = document.getElementById("cardsWrap");
+      const panLayer = document.getElementById("panLayer");
+      const worldLayer = document.getElementById("worldLayer");
+      const edgeSvg = document.getElementById("edgeSvg");
+      const nodesLayer = document.getElementById("nodesLayer");
+      const inspectorModal = document.getElementById("inspectorModal");
+      const inspectorInner = document.getElementById("inspectorInner");
+      const mobileBackdrop = document.getElementById("mobileBackdrop");
+      const zoomLabel = document.getElementById("zoomLabel");
+
+      function matchesBranch(node) {
+        if (state.branch === "all") return true;
+        if (node.id === "root") return true;
+        return node.domain === state.branch;
+      }
+
+      function nodeMatchesSearch(node, q) {
+        if (!q) return true;
+        const hay = [
+          node.title,
+          node.subtitle,
+          node.status,
+          node.inputs,
+          node.logic,
+          node.outputs,
+          node.battleRole,
+          (node.files || []).join(" ")
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      }
+
+      function subtreeHasMatch(nodeId, q) {
+        const n = NODES[nodeId];
+        if (!n) return false;
+        if (nodeMatchesSearch(n, q)) return true;
+        return (n.children || []).some(cid => subtreeHasMatch(cid, q));
+      }
+
+      function getVisibleChildren(nodeId) {
+        const n = NODES[nodeId];
+        if (!n) return [];
+        const q = state.search.trim().toLowerCase();
+        return (n.children || []).filter(cid => {
+          const c = NODES[cid];
+          if (!c || !matchesBranch(c)) return false;
+          if (q && !subtreeHasMatch(cid, q)) return false;
+          return true;
+        });
+      }
+
+      function getAncestorSet(nodeId) {
+        const set = new Set();
+        let cur = NODES[nodeId];
+        while (cur) {
+          set.add(cur.id);
+          cur = cur.parent ? NODES[cur.parent] : null;
+        }
+        return set;
+      }
+
+      // Compute tidy horizontal tree layout
+      function computeLayout() {
+        const NODE_W = 264;
+        const NODE_H = 88;
+        const COL_GAP = 72;
+        const ROW_GAP = 18;
+        const q = state.search.trim().toLowerCase();
+
+        const layoutNodes = [];
+        const layoutEdges = [];
+        const pos = {};
+        let nextY = 0;
+
+        function place(nodeId, depth) {
+          const n = NODES[nodeId];
+          const visKids = getVisibleChildren(nodeId);
+          const isExp = q ? true : Boolean(state.expanded[nodeId]);
+
+          if (!isExp || visKids.length === 0) {
+            const y = nextY;
+            nextY += NODE_H + ROW_GAP;
+            pos[nodeId] = { x: depth * (NODE_W + COL_GAP), y, depth, w: NODE_W, h: NODE_H };
+            layoutNodes.push(pos[nodeId]);
+            return y;
+          }
+
+          const childYs = visKids.map(cid => place(cid, depth + 1));
+          const minY = childYs[0];
+          const maxY = childYs[childYs.length - 1];
+          const y = (minY + maxY) * 0.5;
+          pos[nodeId] = { x: depth * (NODE_W + COL_GAP), y, depth, w: NODE_W, h: NODE_H };
+          layoutNodes.push(pos[nodeId]);
+
+          visKids.forEach(cid => {
+            layoutEdges.push({ from: nodeId, to: cid });
+          });
+          return y;
+        }
+
+        // Attach ids
+        const origPlace = place;
+        place("root", 0);
+        Object.keys(pos).forEach(id => { pos[id].id = id; });
+
+        let maxX = 0, maxY = 0;
+        layoutNodes.forEach(p => {
+          if (p.x + p.w > maxX) maxX = p.x + p.w;
+          if (p.y + p.h > maxY) maxY = p.y + p.h;
+        });
+        return { pos, layoutEdges, width: maxX + 40, height: maxY + 40 };
+      }
+
+      function applyTransform() {
+        worldLayer.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+        zoomLabel.textContent = Math.round(state.zoom * 100) + "%";
+      }
+
+      function fitView(layout) {
+        const rect = graphWrap.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const pad = 36;
+        const sx = (rect.width - pad * 2) / Math.max(320, layout.width);
+        const sy = (rect.height - pad * 2) / Math.max(240, layout.height);
+        const targetZoom = Math.min(1.0, Math.max(0.42, Math.min(sx, sy)));
+        state.zoom = Math.round(targetZoom * 100) / 100;
+        state.panX = Math.max(18, (rect.width - layout.width * state.zoom) * 0.5);
+        state.panY = Math.max(18, (rect.height - layout.height * state.zoom) * 0.5);
+        applyTransform();
+      }
+
+      function escHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderGraph() {
+        const layout = computeLayout();
+        const q = state.search.trim().toLowerCase();
+        const activeAncestors = getAncestorSet(state.selectedId);
+
+        // Edges
+        edgeSvg.setAttribute("width", String(layout.width));
+        edgeSvg.setAttribute("height", String(layout.height));
+        let svgHtml = "";
+        layout.layoutEdges.forEach(e => {
+          const p1 = layout.pos[e.from];
+          const p2 = layout.pos[e.to];
+          if (!p1 || !p2) return;
+          const x1 = p1.x + p1.w;
+          const y1 = p1.y + p1.h * 0.5;
+          const x2 = p2.x;
+          const y2 = p2.y + p2.h * 0.5;
+          const dx = (x2 - x1) * 0.52;
+          const targetNode = NODES[e.to];
+          const dMeta = DOMAIN_META[targetNode.domain] || DOMAIN_META.root;
+          const isOnActivePath = activeAncestors.has(e.from) && activeAncestors.has(e.to);
+          const strokeCol = isOnActivePath ? `var(${dMeta.colorVar})` : "var(--border)";
+          const strokeW = isOnActivePath ? "2.8" : "1.8";
+          const opacity = isOnActivePath ? "1" : "0.85";
+          svgHtml += `<path d="M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}" fill="none" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-opacity="${opacity}" />`;
+        });
+        edgeSvg.innerHTML = svgHtml;
+
+        // Nodes
+        let nodesHtml = "";
+        Object.keys(layout.pos).forEach(id => {
+          const p = layout.pos[id];
+          const n = NODES[id];
+          const dMeta = DOMAIN_META[n.domain] || DOMAIN_META.root;
+          const sStyle = STATUS_STYLE[n.status] || { colorVar: dMeta.colorVar };
+          const isSelected = state.selectedId === id;
+          const isSearchHit = q && nodeMatchesSearch(n, q);
+          const visKids = getVisibleChildren(id);
+          const hasKids = (n.children || []).length > 0 && visKids.length > 0;
+          const isExp = q ? true : Boolean(state.expanded[id]);
+          const borderCol = isSelected || isSearchHit ? `var(${dMeta.colorVar})` : "var(--card-border)";
+          const bgCol = isSelected ? "var(--accent)" : "var(--content)";
+          const ringStyle = isSelected ? `box-shadow: 0 0 0 2px var(${dMeta.colorVar});` : (isSearchHit ? `box-shadow: 0 0 0 1.5px var(${dMeta.colorVar});` : "");
+
+          nodesHtml += `
+            <div
+              data-node-id="${escHtml(id)}"
+              class="mm-node-card absolute rounded-xl border p-2.5 flex flex-col justify-between cursor-pointer"
+              style="left:${p.x}px; top:${p.y}px; width:${p.w}px; height:${p.h}px; border-color:${borderCol}; background:${bgCol}; ${ringStyle}"
+            >
+              <div class="flex items-start justify-between gap-2 min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(${dMeta.colorVar});"></span>
+                  <span class="text-xs font-semibold text-[var(--foreground)] leading-tight line-clamp-2">${escHtml(n.title)}</span>
+                </div>
+                ${hasKids ? `
+                  <button
+                    type="button"
+                    data-toggle-id="${escHtml(id)}"
+                    class="shrink-0 w-5 h-5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-mono leading-none flex items-center justify-center hover:bg-[var(--accent)] cursor-pointer"
+                    title="${isExp ? "Свернуть ветку" : "Раскрыть ветку"}"
+                  >${isExp ? "−" : "+"}</button>
+                ` : ""}
+              </div>
+              <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-[var(--card-border)]">
+                <span class="text-xs text-[var(--muted-foreground)] truncate">${escHtml(n.subtitle)}</span>
+                <span class="shrink-0 w-2 h-2 rounded-full" style="background: var(${sStyle.colorVar});" title="${escHtml(n.status)}"></span>
+              </div>
+            </div>
+          `;
+        });
+        nodesLayer.innerHTML = nodesHtml;
+        nodesLayer.style.width = layout.width + "px";
+        nodesLayer.style.height = layout.height + "px";
+        applyTransform();
+      }
+
+      function renderCards() {
+        const q = state.search.trim().toLowerCase();
+        const trunks = ["trunk_ml", "trunk_code", "trunk_alife"].filter(tid => {
+          const t = NODES[tid];
+          if (!matchesBranch(t)) return false;
+          if (q && !subtreeHasMatch(tid, q)) return false;
+          return true;
+        });
+
+        function renderCardTree(nodeId, depth) {
+          const n = NODES[nodeId];
+          const dMeta = DOMAIN_META[n.domain] || DOMAIN_META.root;
+          const sStyle = STATUS_STYLE[n.status] || { colorVar: dMeta.colorVar };
+          const isSelected = state.selectedId === nodeId;
+          const isSearchHit = q && nodeMatchesSearch(n, q);
+          const kids = getVisibleChildren(nodeId);
+          const indentClass = depth > 0 ? "ml-3 pl-3 border-l-2 border-[var(--border)]" : "";
+
+          let html = `
+            <div class="${indentClass} space-y-2">
+              <div
+                data-node-id="${escHtml(nodeId)}"
+                class="mm-node-card rounded-xl border p-3 cursor-pointer"
+                style="border-color: ${isSelected || isSearchHit ? `var(${dMeta.colorVar})` : "var(--card-border)"}; background: ${isSelected ? "var(--accent)" : "var(--card)"}; ${isSelected ? `box-shadow: 0 0 0 1.5px var(${dMeta.colorVar});` : ""}"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(${dMeta.colorVar});"></span>
+                    <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">${escHtml(n.title)}</span>
+                  </div>
+                  <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)]" style="color: var(${sStyle.colorVar});">
+                    ${escHtml(n.status)}
+                  </span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">${escHtml(n.subtitle)}</p>
+              </div>
+              ${kids.map(cid => renderCardTree(cid, depth + 1)).join("")}
+            </div>
+          `;
+          return html;
+        }
+
+        const rootCard = (!q || nodeMatchesSearch(NODES.root, q)) ? `
+          <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-3 cursor-pointer" data-node-id="root">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-[var(--foreground)]">${escHtml(NODES.root.title)}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--primary)]">${escHtml(NODES.root.status)}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">${escHtml(NODES.root.subtitle)}</p>
+          </div>
+        ` : "";
+
+        const colsClass = trunks.length === 1 ? "grid-cols-1" : (trunks.length === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-3");
+        cardsWrap.innerHTML = `
+          ${rootCard}
+          <div class="grid ${colsClass} gap-3 items-start">
+            ${trunks.map(tid => `<div class="space-y-2">${renderCardTree(tid, 0)}</div>`).join("")}
+          </div>
+          ${trunks.length === 0 ? `<div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-6 text-center text-xs text-[var(--muted-foreground)]">По запросу ничего не найдено. Очистите поиск или смените ветку.</div>` : ""}
+        `;
+      }
+
+      function renderInspector() {
+        const n = NODES[state.selectedId] || NODES.root;
+        const dMeta = DOMAIN_META[n.domain] || DOMAIN_META.root;
+        const sStyle = STATUS_STYLE[n.status] || { colorVar: dMeta.colorVar };
+
+        // Breadcrumbs
+        const chain = [];
+        let cur = n;
+        while (cur) {
+          chain.unshift(cur);
+          cur = cur.parent ? NODES[cur.parent] : null;
+        }
+        const crumbsHtml = chain.map((item, idx) => `
+          <button type="button" data-jump-id="${escHtml(item.id)}" class="text-xs hover:underline cursor-pointer ${idx === chain.length - 1 ? "font-semibold text-[var(--foreground)]" : "text-[var(--muted-foreground)]"}">
+            ${escHtml(item.title)}
+          </button>
+        `).join(`<span class="text-xs text-[var(--muted-foreground)] mx-1">→</span>`);
+
+        const filesHtml = (n.files || []).map(f => `
+          <span class="text-xs font-mono px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--code-foreground)] break-all">${escHtml(f)}</span>
+        `).join("");
+
+        const childrenHtml = (n.children || []).length ? `
+          <div class="pt-2 border-t border-[var(--card-border)]">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Дочерние узлы (${n.children.length})</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${n.children.map(cid => {
+                const c = NODES[cid];
+                const cm = DOMAIN_META[c.domain] || DOMAIN_META.root;
+                return `<button type="button" data-jump-id="${escHtml(cid)}" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] flex items-center gap-1.5 cursor-pointer">
+                  <span class="w-2 h-2 rounded-full" style="background: var(${cm.colorVar});"></span>
+                  <span>${escHtml(c.title)}</span>
+                </button>`;
+              }).join("")}
+            </div>
+          </div>
+        ` : "";
+
+        inspectorInner.innerHTML = `
+          <div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <div class="min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">${escHtml(dMeta.label)}</div>
+              <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)] mt-0.5">${escHtml(n.title)}</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${escHtml(n.subtitle)}</p>
+            </div>
+            <button
+              id="closeMobileInspector"
+              type="button"
+              class="lg:hidden shrink-0 text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer"
+            >Закрыть</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)] font-medium" style="color: var(${sStyle.colorVar});">
+              Статус: ${escHtml(n.status)}
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center">${crumbsHtml}</div>
+
+          <div class="space-y-2.5">
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2.5">
+              <div class="text-xs font-semibold text-[var(--foreground)] mb-1">На входе</div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escHtml(n.inputs)}</p>
+            </div>
+
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2.5">
+              <div class="text-xs font-semibold text-[var(--foreground)] mb-1">Логика работы</div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escHtml(n.logic)}</p>
+            </div>
+
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2.5">
+              <div class="text-xs font-semibold text-[var(--foreground)] mb-1">На выходе</div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escHtml(n.outputs)}</p>
+            </div>
+
+            <div class="rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2.5">
+              <div class="text-xs font-semibold mb-1" style="color: var(${dMeta.colorVar});">Реальная роль в бою</div>
+              <p class="text-xs text-[var(--foreground)] leading-relaxed">${escHtml(n.battleRole)}</p>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Файлы и модули</div>
+            <div class="flex flex-wrap gap-1.5">${filesHtml}</div>
+          </div>
+
+          ${childrenHtml}
+        `;
+
+        // Sync mobile drawer visibility
+        const isNarrow = window.innerWidth < 1024;
+        if (isNarrow && state.mobileDetailOpen) {
+          inspectorModal.classList.remove("hidden");
+          inspectorModal.classList.add("fixed", "inset-x-3", "bottom-3", "top-14", "z-50", "rounded-xl", "border", "shadow-2xl", "flex");
+          mobileBackdrop.classList.remove("hidden");
+        } else if (isNarrow) {
+          inspectorModal.classList.add("hidden");
+          inspectorModal.classList.remove("fixed", "inset-x-3", "bottom-3", "top-14", "z-50", "rounded-xl", "shadow-2xl");
+          mobileBackdrop.classList.add("hidden");
+        } else {
+          inspectorModal.classList.remove("hidden", "fixed", "inset-x-3", "bottom-3", "top-14", "z-50", "rounded-xl", "shadow-2xl");
+          inspectorModal.classList.add("lg:flex");
+          mobileBackdrop.classList.add("hidden");
+        }
+      }
+
+      function renderControls() {
+        branchTabs.forEach(btn => {
+          const active = btn.dataset.branch === state.branch;
+          btn.style.background = active ? "var(--primary)" : "var(--content)";
+          btn.style.color = active ? "var(--primary-foreground)" : "var(--foreground)";
+          btn.style.borderColor = active ? "var(--primary)" : "var(--border)";
+        });
+
+        const gActive = state.view === "graph";
+        viewGraphBtn.style.background = gActive ? "var(--primary)" : "transparent";
+        viewGraphBtn.style.color = gActive ? "var(--primary-foreground)" : "var(--muted-foreground)";
+        viewCardsBtn.style.background = !gActive ? "var(--primary)" : "transparent";
+        viewCardsBtn.style.color = !gActive ? "var(--primary-foreground)" : "var(--muted-foreground)";
+
+        graphWrap.classList.toggle("hidden", !gActive);
+        graphControls.classList.toggle("hidden", !gActive);
+        cardsWrap.classList.toggle("hidden", gActive);
+        clearSearchBtn.classList.toggle("hidden", !state.search);
+      }
+
+      function renderAll(refit) {
+        renderControls();
+        if (state.view === "graph") {
+          const layout = computeLayout();
+          renderGraph();
+          if (refit) fitView(layout);
+        } else {
+          renderCards();
+        }
+        renderInspector();
+      }
+
+      function selectNode(id, openMobile) {
+        if (!NODES[id]) return;
+        state.selectedId = id;
+        // Auto-expand parents so selected node stays visible
+        let cur = NODES[id];
+        while (cur && cur.parent) {
+          state.expanded[cur.parent] = true;
+          cur = NODES[cur.parent];
+        }
+        if (openMobile && window.innerWidth < 1024) {
+          state.mobileDetailOpen = true;
+        }
+        renderAll(false);
+      }
+
+      // Event Listeners
+      branchTabs.forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.branch = btn.dataset.branch;
+          if (state.branch === "ml") state.selectedId = "trunk_ml";
+          else if (state.branch === "code") state.selectedId = "trunk_code";
+          else if (state.branch === "alife") state.selectedId = "trunk_alife";
+          else state.selectedId = "root";
+          state.expanded.root = true;
+          renderAll(true);
+        });
+      });
+
+      searchInput.addEventListener("input", () => {
+        state.search = searchInput.value;
+        renderAll(false);
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        state.search = "";
+        searchInput.value = "";
+        renderAll(true);
+      });
+
+      viewGraphBtn.addEventListener("click", () => {
+        state.view = "graph";
+        renderAll(true);
+      });
+
+      viewCardsBtn.addEventListener("click", () => {
+        state.view = "cards";
+        renderAll(false);
+      });
+
+      document.getElementById("expandAllBtn").addEventListener("click", () => {
+        Object.keys(NODES).forEach(k => {
+          if ((NODES[k].children || []).length) state.expanded[k] = true;
+        });
+        renderAll(true);
+      });
+
+      document.getElementById("collapseAllBtn").addEventListener("click", () => {
+        state.expanded = { root: true };
+        renderAll(true);
+      });
+
+      document.getElementById("zoomInBtn").addEventListener("click", () => {
+        state.zoom = Math.min(1.5, Math.round((state.zoom + 0.12) * 100) / 100);
+        applyTransform();
+      });
+
+      document.getElementById("zoomOutBtn").addEventListener("click", () => {
+        state.zoom = Math.max(0.4, Math.round((state.zoom - 0.12) * 100) / 100);
+        applyTransform();
+      });
+
+      document.getElementById("zoomResetBtn").addEventListener("click", () => {
+        fitView(computeLayout());
+      });
+
+      // Delegated node & toggle clicks
+      nodesLayer.addEventListener("click", (ev) => {
+        const tgl = ev.target.closest("[data-toggle-id]");
+        if (tgl) {
+          ev.stopPropagation();
+          const tid = tgl.dataset.toggleId;
+          state.expanded[tid] = !state.expanded[tid];
+          renderAll(false);
+          return;
+        }
+        const card = ev.target.closest("[data-node-id]");
+        if (card) {
+          selectNode(card.dataset.nodeId, true);
+        }
+      });
+
+      cardsWrap.addEventListener("click", (ev) => {
+        const card = ev.target.closest("[data-node-id]");
+        if (card) {
+          selectNode(card.dataset.nodeId, true);
+        }
+      });
+
+      inspectorInner.addEventListener("click", (ev) => {
+        if (ev.target.id === "closeMobileInspector") {
+          state.mobileDetailOpen = false;
+          renderInspector();
+          return;
+        }
+        const jmp = ev.target.closest("[data-jump-id]");
+        if (jmp) {
+          selectNode(jmp.dataset.jumpId, true);
+        }
+      });
+
+      mobileBackdrop.addEventListener("click", () => {
+        state.mobileDetailOpen = false;
+        renderInspector();
+      });
+
+      // Pan & Wheel Zoom
+      let dragging = false;
+      let startX = 0, startY = 0, origPanX = 0, origPanY = 0;
+
+      panLayer.addEventListener("pointerdown", (ev) => {
+        if (ev.target.closest("[data-node-id]") || ev.target.closest("[data-toggle-id]")) return;
+        dragging = true;
+        startX = ev.clientX;
+        startY = ev.clientY;
+        origPanX = state.panX;
+        origPanY = state.panY;
+        panLayer.setPointerCapture(ev.pointerId);
+      });
+
+      panLayer.addEventListener("pointermove", (ev) => {
+        if (!dragging) return;
+        state.panX = origPanX + (ev.clientX - startX);
+        state.panY = origPanY + (ev.clientY - startY);
+        applyTransform();
+      });
+
+      panLayer.addEventListener("pointerup", (ev) => {
+        if (!dragging) return;
+        dragging = false;
+        try { panLayer.releasePointerCapture(ev.pointerId); } catch (_) {}
+      });
+
+      graphWrap.addEventListener("wheel", (ev) => {
+        ev.preventDefault();
+        const rect = graphWrap.getBoundingClientRect();
+        const mx = ev.clientX - rect.left;
+        const my = ev.clientY - rect.top;
+        const oldZ = state.zoom;
+        const delta = ev.deltaY < 0 ? 0.09 : -0.09;
+        const newZ = Math.min(1.5, Math.max(0.4, Math.round((oldZ + delta) * 100) / 100));
+        if (newZ === oldZ) return;
+        const ratio = newZ / oldZ;
+        state.panX = mx - (mx - state.panX) * ratio;
+        state.panY = my - (my - state.panY) * ratio;
+        state.zoom = newZ;
+        applyTransform();
+      }, { passive: false });
+
+      window.addEventListener("resize", () => renderInspector());
+      window.addEventListener("themechange", () => renderAll(false));
+
+      // Initial render
+      renderAll(true);
+    })();
+  </script>
+</body>
+</html>

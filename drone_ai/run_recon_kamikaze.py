@@ -24,6 +24,7 @@ from src.control.autonomous_mission import (
     SECTOR_BEARING_DEG,
     AutonomousMissionController,
     compute_target_district_address,
+    estimate_horizon_roll_deg,
     estimate_horizon_y_norm,
     load_next_mission_directive,
 )
@@ -320,6 +321,19 @@ def parse_args() -> argparse.Namespace:
         help="Optional initial resizable HUD window dimensions in pixels (e.g. 640 360).",
     )
     parser.add_argument(
+        "--hud-pos",
+        type=int,
+        nargs=2,
+        default=None,
+        metavar=("X", "Y"),
+        help="Optional initial HUD window screen coordinates (X Y).",
+    )
+    parser.add_argument(
+        "--hud-click-through",
+        action="store_true",
+        help="Make HUD window mouse click-through (enabled automatically with --live-control --hud-topmost).",
+    )
+    parser.add_argument(
         "--bc-fps",
         type=float,
         default=4.0,
@@ -491,8 +505,8 @@ def should_process_kamikaze_rgb_frame(
     return True, ""
 
 
-def _exclude_window_from_capture(win_name: str) -> bool:
-    """Apply Windows WDA_EXCLUDEFROMCAPTURE so mss cannot capture our own HUD overlay."""
+def _exclude_window_from_capture(win_name: str, click_through: bool = False) -> bool:
+    """Apply Windows WDA_EXCLUDEFROMCAPTURE (and optional click-through) so HUD never interferes with capture or mouse."""
     if sys.platform != "win32":
         return False
     try:
@@ -507,9 +521,24 @@ def _exclude_window_from_capture(win_name: str) -> bool:
         try:
             gwl_exstyle = -20
             ws_ex_noactivate = 0x08000000
+            extra_flags = ws_ex_noactivate
+            if click_through:
+                ws_ex_transparent = 0x00000020
+                ws_ex_toolwindow = 0x00000080
+                ws_ex_layered = 0x00080000
+                extra_flags |= ws_ex_layered | ws_ex_transparent | ws_ex_toolwindow
             ex_style = int(user32.GetWindowLongW(hwnd, gwl_exstyle))
-            if not (ex_style & ws_ex_noactivate):
-                user32.SetWindowLongW(hwnd, gwl_exstyle, ex_style | ws_ex_noactivate)
+            if (ex_style & extra_flags) != extra_flags:
+                user32.SetWindowLongW(hwnd, gwl_exstyle, ex_style | extra_flags)
+            if click_through:
+                user32.SetLayeredWindowAttributes.argtypes = (
+                    wintypes.HWND,
+                    wintypes.COLORREF,
+                    wintypes.BYTE,
+                    wintypes.DWORD,
+                )
+                user32.SetLayeredWindowAttributes.restype = wintypes.BOOL
+                user32.SetLayeredWindowAttributes(hwnd, 0, 255, 0x00000002)
         except Exception:
             pass
         return bool(user32.SetWindowDisplayAffinity(hwnd, 0x00000011))
@@ -563,17 +592,30 @@ def _filter_yolo_reanchor_candidates(
             continue
         is_terminal = max(tw, th) >= 120.0
         is_closeup = max(tw, th) >= 85.0
-        max_jump = 50.0 if is_terminal else (55.0 if is_closeup else max(64.0, 0.85 * max(tw, th)))
+        max_jump = 48.0 if is_terminal else (46.0 if is_closeup else min(48.0, max(32.0, 0.75 * max(tw, th))))
         min_iou = 0.35 if is_terminal else (0.28 if is_closeup else 0.16)
         if cls_name not in ("soldier", "window_opening"):
+            dw = max(0.0, dx2 - dx1)
+            dh = max(0.0, dy2 - dy1)
+            d_area = max(1.0, dw * dh)
+            if cls_name == "boat":
+                if pdist > max(28.0, min(46.0, 0.80 * max(tw, th))):
+                    continue
+                if tw >= 1.15 * th and dw < 0.92 * dh:
+                    continue
+                if iou_v < 0.15 and dcy > tcy + max(22.0, 0.80 * th):
+                    continue
             if is_closeup:
                 if iou_v < min_iou or pdist > max_jump:
                     continue
             elif iou_v < min_iou and pdist > max_jump:
                 continue
-            dw = max(0.0, dx2 - dx1)
-            dh = max(0.0, dy2 - dy1)
-            d_area = max(1.0, dw * dh)
+            if iou_v < 0.05 and (pdist > min(24.0, 0.70 * max(tw, th)) or dcy < tcy - 14.0):
+                continue
+            if t_area >= 400.0 and d_area > 2.6 * t_area and iou_v < 0.25:
+                continue
+            if iou_v < 0.15 and dcy < tcy - max(28.0, 0.75 * th):
+                continue
             centered_retighten = bool(
                 is_closeup
                 and conf >= 0.48
@@ -583,12 +625,70 @@ def _filter_yolo_reanchor_candidates(
                 and d_area >= 0.25 * t_area
             )
             min_area_frac = 0.58 if is_closeup else 0.42
-            if t_area >= 1200.0 and d_area < min_area_frac * t_area and not centered_retighten:
+            if t_area >= 400.0 and d_area < min_area_frac * t_area and not centered_retighten:
                 continue
         elif iou_v < min_iou and pdist > max_jump and not (is_terminal and cls_name == "soldier" and pdist <= 95.0):
             continue
         keep.append(dict(d))
     return keep
+
+
+def _find_soldier_upgrade_candidate(
+    raw_targets: Sequence[Mapping[str, Any]],
+    ref_bbox: Optional[Tuple[float, float, float, float]],
+    frame_size: Tuple[int, int],
+    min_conf: float = 0.28,
+    max_dist_px: float = 150.0,
+) -> Optional[Dict[str, Any]]:
+    """Upgrade a locked boat onto a visible soldier inside or near the same boat."""
+    if ref_bbox is None:
+        return None
+    fw = max(1.0, float(frame_size[0]))
+    fh = max(1.0, float(frame_size[1]))
+    half_w, half_h = 0.5 * fw, 0.5 * fh
+    rx1, ry1, rx2, ry2 = (float(v) for v in ref_bbox[:4])
+    tw = max(1.0, rx2 - rx1)
+    th = max(1.0, ry2 - ry1)
+    if max(tw, th) >= 280.0:
+        return None
+    rcx, rcy = 0.5 * (rx1 + rx2), 0.5 * (ry1 + ry2)
+    eff_max_dist = max(float(max_dist_px), 0.90 * max(tw, th))
+    cands: List[Tuple[float, Mapping[str, Any]]] = []
+    for d in raw_targets:
+        if str(d.get("class_name", "")).strip().lower() != "soldier":
+            continue
+        conf = float(d.get("confidence", 0.0))
+        center = d.get("center")
+        bbox = d.get("bbox")
+        if center is not None and len(center) >= 2:
+            cx, cy = float(center[0]), float(center[1])
+        elif bbox is not None and len(bbox) >= 4:
+            cx = 0.5 * (float(bbox[0]) + float(bbox[2]))
+            cy = 0.5 * (float(bbox[1]) + float(bbox[3]))
+        else:
+            continue
+        if bbox is not None and len(bbox) >= 4:
+            sbw = max(0.0, float(bbox[2]) - float(bbox[0]))
+            sbh = max(0.0, float(bbox[3]) - float(bbox[1]))
+            if (sbw < 10.0 or sbh < 10.0) and conf < 0.36:
+                continue
+        on_deck = (
+            (rx1 - 0.08 * tw) <= cx <= (rx2 + 0.12 * tw)
+            and (ry1 - 0.35 * th) <= cy <= (ry2 + 0.15 * th)
+        )
+        eff_min_conf = min(float(min_conf), 0.25) if on_deck else float(min_conf)
+        if conf < eff_min_conf:
+            continue
+        ex = (cx - half_w) / half_w
+        ey = (cy - half_h) / half_h
+        if abs(ex) > 0.45 or ey < -0.35 or ey > 0.55:
+            continue
+        if math.hypot(cx - rcx, cy - rcy) > eff_max_dist:
+            continue
+        cands.append((conf - 0.5 * math.hypot(ex, ey), d))
+    if not cands:
+        return None
+    return dict(max(cands, key=lambda item: item[0])[1])
 
 
 def _is_in_hud_corner(cx: float, cy: float, img_w: int, img_h: int) -> bool:
@@ -672,7 +772,7 @@ def _select_kamikaze_rgb_homing_targets(
 def _merge_overlapping_kamikaze_boxes(
     detections: List[Dict[str, Any]],
     merge_classes: Sequence[str] = ("boat", "vehicle"),
-    margin_px: float = 12.0,
+    margin_px: float = 0.0,
 ) -> List[Dict[str, Any]]:
     """Merge overlapping/adjacent fragmented boxes of the same boat/vehicle into one unified hull box."""
     merge_set = {c.lower() for c in merge_classes}
@@ -704,7 +804,9 @@ def _merge_overlapping_kamikaze_boxes(
                     continue
                 x1, y1, x2, y2 = (float(v) for v in clusters[j]["bbox"])
                 if (
-                    x1 <= cx2 + margin_px
+                    max(cx2 - cx1, cy2 - cy1) >= 48.0
+                    and max(x2 - x1, y2 - y1) >= 48.0
+                    and x1 <= cx2 + margin_px
                     and x2 >= cx1 - margin_px
                     and y1 <= cy2 + margin_px
                     and y2 >= cy1 - margin_px
@@ -1660,17 +1762,29 @@ def _run_recon_or_kamikaze(
         if explicit_dist:
             target_district = str(explicit_dist).strip()
             if target_district == "district_2_harbor" and not m_plan:
-                district_rel_xy = (0.50, 0.45)
+                district_rel_xy = (0.16, 0.46)
         sec_override = getattr(args, "sector", None)
         if sec_override in SECTOR_BEARING_DEG:
             mission_bearing = SECTOR_BEARING_DEG[str(sec_override)]
         elif target_district and not directive_has_bearing:
             mission_bearing = DISTRICT_DEFAULT_BEARING_DEG.get(target_district, 0.0)
+    eff_pref_zone = mission_zone or (None if args.zone == "all" else args.zone)
+    is_harbor_outdoor = bool(
+        target_district == "district_2_harbor"
+        and district_yolo is not None
+        and eff_pref_zone != "indoor"
+    )
     climb_s = 1.8 if (target_district and district_yolo is not None) else 0.0
+    if is_harbor_outdoor:
+        homing.boat_aim_rel_xy = (0.82, 0.62)
+        print(
+            "[AUTO-MISSION] Прицел по корме лодок Зоны 2: boat_aim_rel_xy=(0.82, 0.62)",
+            flush=True,
+        )
     auto_mission: Optional[AutonomousMissionController] = (
         AutonomousMissionController(
             bearing_offset_deg=mission_bearing,
-            preferred_zone=(mission_zone or (None if args.zone == "all" else args.zone)),
+            preferred_zone=eff_pref_zone,
             auto_lock_conf=float(getattr(args, "auto_lock_conf", 0.35)),
             cruise_throttle=min(0.86, max(0.80, w_pwm_base - 0.01)),
             target_horizon_y=0.58,
@@ -1680,7 +1794,12 @@ def _run_recon_or_kamikaze(
             climb_duration_s=climb_s,
             target_class=mission_target_class,
             min_district_switch_s=(4.0 if climb_s > 0.0 else 0.0),
-            detail_handoff_s=(10.5 if target_district in ("district_1_west_pier", "district_2_harbor") else 0.0),
+            detail_handoff_s=(
+                9.4
+                if is_harbor_outdoor
+                else (10.5 if target_district == "district_1_west_pier" else 0.0)
+            ),
+            hover_loiter_s=0.0,
         )
         if auto_mission_enabled
         else None
@@ -2093,8 +2212,46 @@ def _run_recon_or_kamikaze(
                                     dt=dt,
                                     allow_foe_update=(not prev_had_strong_steer),
                                 )
-                                if roll_info.valid:
-                                    last_roll_valid_ts = now
+                                if auto_mission is not None and auto_mission.is_climbing:
+                                    roll_est.roll_deg = 0.0
+                                    roll_est.roll_rate_dps = 0.0
+                                    roll_info = RollMotionEstimate(
+                                        0.0,
+                                        0.0,
+                                        roll_info.bg_shift_xy,
+                                        roll_info.inliers,
+                                        False,
+                                        roll_info.scene_scale,
+                                        None,
+                                        None,
+                                    )
+                                else:
+                                    if roll_info.valid:
+                                        last_roll_valid_ts = now
+                                    if (
+                                        auto_mission is not None
+                                        and not auto_mission.strike_locked
+                                        and not bool(getattr(args, "no_roll_stabilize", False))
+                                    ):
+                                        hz_roll = estimate_horizon_roll_deg(frame_rgb)
+                                        if hz_roll is not None:
+                                            fused_roll = (
+                                                (0.72 * roll_est.roll_deg + 0.28 * hz_roll)
+                                                if roll_info.valid
+                                                else (0.60 * roll_est.roll_deg + 0.40 * hz_roll)
+                                            )
+                                            roll_est.roll_deg = max(-60.0, min(60.0, fused_roll))
+                                            roll_info = RollMotionEstimate(
+                                                round(roll_est.roll_deg, 2),
+                                                roll_info.roll_rate_dps,
+                                                roll_info.bg_shift_xy,
+                                                roll_info.inliers,
+                                                True,
+                                                roll_info.scene_scale,
+                                                roll_info.foe_norm,
+                                                roll_info.tti_s,
+                                            )
+                                            last_roll_valid_ts = now
                             if async_yolo is not None:
                                 async_yolo.submit(frame_rgb, capture_ts=now)
                                 y_res = async_yolo.poll_latest()
@@ -2403,19 +2560,84 @@ def _run_recon_or_kamikaze(
                                         ):
                                             ref_bbox = last_strong_ref_bbox
                                         if ref_bbox is not None:
-                                            # Protect active & terminal-coast tracks against distant or side corner jumps
-                                            cont_cands = _filter_yolo_reanchor_candidates(
-                                                raw_homing_targets,
-                                                ref_bbox,
-                                                is_point_lock=bool(vis_tracker.is_active and vis_tracker.is_point_lock),
-                                            )
-                                            if cont_cands:
-                                                yolo_matched = homing.select_target(
-                                                    cont_cands,
-                                                    frame_size=(w_f, h_f),
-                                                    preferred_zone=pref_zone,
-                                                    center_priority=True,
+                                            sol_up: Optional[Dict[str, Any]] = None
+                                            if (
+                                                auto_mission is not None
+                                                and auto_mission.strike_locked
+                                                and not (vis_tracker.is_active and vis_tracker.is_point_lock)
+                                                and getattr(homing, "_locked_class", None) == "boat"
+                                            ):
+                                                sol_up = _find_soldier_upgrade_candidate(
+                                                    raw_homing_targets,
+                                                    ref_bbox,
+                                                    (w_f, h_f),
                                                 )
+                                            if sol_up is not None:
+                                                print(
+                                                    f"[AUTO-MISSION] УТОЧНЕНИЕ ЦЕЛИ: boat -> soldier "
+                                                    f"({float(sol_up.get('confidence', 0.0)):.0%})!",
+                                                    flush=True,
+                                                )
+                                                homing.notify_target_switch("soldier")
+                                                yolo_matched = sol_up
+                                            else:
+                                                # Protect active & terminal-coast tracks against distant or side corner jumps
+                                                reanchor_src = raw_homing_targets
+                                                if (
+                                                    auto_mission is not None
+                                                    and auto_mission.strike_locked
+                                                    and getattr(homing, "_locked_class", None) == "soldier"
+                                                ):
+                                                    reanchor_src = [
+                                                        d
+                                                        for d in raw_homing_targets
+                                                        if str(d.get("class_name", "")).strip().lower() == "soldier"
+                                                    ]
+                                                cont_cands = _filter_yolo_reanchor_candidates(
+                                                    reanchor_src,
+                                                    ref_bbox,
+                                                    is_point_lock=bool(vis_tracker.is_active and vis_tracker.is_point_lock),
+                                                )
+                                                if (
+                                                    not cont_cands
+                                                    and vis_tracker.is_active
+                                                    and not vis_tracker.is_point_lock
+                                                    and vis_tracker.unanchored_s > 0.65
+                                                    and vis_tracker.anchor_bbox is not None
+                                                    and vis_tracker.current_bbox is not None
+                                                    and math.hypot(
+                                                        0.5 * (float(vis_tracker.current_bbox[0]) + float(vis_tracker.current_bbox[2]))
+                                                        - 0.5 * (float(vis_tracker.anchor_bbox[0]) + float(vis_tracker.anchor_bbox[2])),
+                                                        0.5 * (float(vis_tracker.current_bbox[1]) + float(vis_tracker.current_bbox[3]))
+                                                        - 0.5 * (float(vis_tracker.anchor_bbox[1]) + float(vis_tracker.anchor_bbox[3])),
+                                                    ) <= 36.0
+                                                ):
+                                                    cont_cands = _filter_yolo_reanchor_candidates(
+                                                        reanchor_src,
+                                                        vis_tracker.anchor_bbox,
+                                                        is_point_lock=False,
+                                                    )
+                                                if cont_cands:
+                                                    if len(cont_cands) > 1 and getattr(homing, "_locked_class", None) == "boat":
+                                                        rx1_c, ry1_c, rx2_c, ry2_c = (float(v) for v in ref_bbox[:4])
+                                                        rcx_c, rcy_c = 0.5 * (rx1_c + rx2_c), 0.5 * (ry1_c + ry2_c)
+                                                        yolo_matched = max(
+                                                            cont_cands,
+                                                            key=lambda cand: (
+                                                                _box_iou(tuple(float(v) for v in cand["bbox"][:4]), (rx1_c, ry1_c, rx2_c, ry2_c)),
+                                                                -math.hypot(
+                                                                    0.5 * (float(cand["bbox"][0]) + float(cand["bbox"][2])) - rcx_c,
+                                                                    0.5 * (float(cand["bbox"][1]) + float(cand["bbox"][3])) - rcy_c,
+                                                                ),
+                                                            ),
+                                                        )
+                                                    else:
+                                                        yolo_matched = homing.select_target(
+                                                            cont_cands,
+                                                            frame_size=(w_f, h_f),
+                                                            preferred_zone=pref_zone,
+                                                            center_priority=True,
+                                                        )
                                         else:
                                             yolo_matched = homing.select_target(
                                                 raw_homing_targets,
@@ -2539,7 +2761,7 @@ def _run_recon_or_kamikaze(
                                     roll_info.roll_deg
                                     if (
                                         not bool(getattr(args, "no_roll_stabilize", False))
-                                        and (roll_info.valid or (now - last_roll_valid_ts) < 0.5)
+                                        and roll_info.valid
                                     )
                                     else None
                                 )
@@ -2566,7 +2788,7 @@ def _run_recon_or_kamikaze(
                                         dt=dt,
                                         ref_dt=0.10,
                                         min_throttle=(0.62 if is_detail_bldg else 0.70),
-                                        max_pitch_roll=0.60,
+                                        max_pitch_roll=(0.85 if t_out.phase == "flare_brake" else 0.60),
                                     )
                                     if args.live_control:
                                         controller.move(fwd, rgt, up_v, yaw_v)
@@ -2627,11 +2849,20 @@ def _run_recon_or_kamikaze(
                                     hud_lbl = "DETAIL-BLDG" if is_detail_bldg else "DIST-CRUISE"
                                     hint = f"{hud_lbl} [{frame_tgt_cls}] hz={hz_str} W={up_v:.2f} AD={yaw_v:+.2f}"
                                 else:
+                                    hover_guide = (
+                                        auto_mission.evaluate_hover_boat_guide(
+                                            raw_homing_targets,
+                                            frame_size=(w_f, h_f),
+                                        )
+                                        if auto_mission.is_hover_loitering
+                                        else None
+                                    )
                                     t_out = auto_mission.compute_transit_action(
                                         dt=dt,
                                         roll_deg=roll_deg_arg,
                                         roll_rate_dps=roll_info.roll_rate_dps,
                                         horizon_y_norm=hz_y,
+                                        guide_det=hover_guide,
                                     )
                                     fwd, rgt, up_v, yaw_v = _scale_acro_action_for_dt(
                                         t_out.forward,
@@ -2640,8 +2871,12 @@ def _run_recon_or_kamikaze(
                                         t_out.yaw,
                                         dt=dt,
                                         ref_dt=0.10,
-                                        min_throttle=(0.80 if t_out.phase == "climb" else 0.62),
-                                        max_pitch_roll=0.60,
+                                        min_throttle=(
+                                            -1.0
+                                            if t_out.phase in ("flare_brake", "hover_scan")
+                                            else (0.80 if t_out.phase == "climb" else 0.62)
+                                        ),
+                                        max_pitch_roll=(0.85 if t_out.phase == "flare_brake" else 0.60),
                                     )
                                     if args.live_control:
                                         controller.move(fwd, rgt, up_v, yaw_v)
@@ -2758,15 +2993,44 @@ def _run_recon_or_kamikaze(
                                             )
                                         elif w_pwm_auto:
                                             frame_glide = False
-                                            cur_base = w_pwm_indoor_base if out.profile == "acro_indoor" else w_pwm_base
-                                            cur_max = 0.85 if out.profile == "acro_indoor" else 0.92
+                                            if auto_mission is not None and auto_mission.strike_locked and out.profile != "acro_indoor":
+                                                if getattr(homing, "_locked_class", None) == "soldier":
+                                                    cur_base = min(w_pwm_base, 0.70) if is_harbor_outdoor else min(w_pwm_base, 0.74)
+                                                    cur_max = 0.78 if is_harbor_outdoor else 0.84
+                                                    eff_kp = 0.95
+                                                    eff_steep_ey = 0.12
+                                                    eff_steep_min = 0.32
+                                                    eff_coast_min = 0.48
+                                                elif is_harbor_outdoor and getattr(homing, "_locked_class", None) == "boat":
+                                                    cur_base = min(w_pwm_base, 0.72)
+                                                    cur_max = 0.82
+                                                    eff_kp = 0.85
+                                                    eff_steep_ey = 0.18
+                                                    eff_steep_min = 0.36
+                                                    eff_coast_min = 0.52
+                                                else:
+                                                    cur_base = min(w_pwm_base, 0.76)
+                                                    cur_max = 0.86
+                                                    eff_kp = 0.85
+                                                    eff_steep_ey = 0.18
+                                                    eff_steep_min = 0.38
+                                                    eff_coast_min = 0.55
+                                            else:
+                                                cur_base = w_pwm_indoor_base if out.profile == "acro_indoor" else w_pwm_base
+                                                cur_max = 0.85 if out.profile == "acro_indoor" else 0.92
+                                                eff_kp = 0.70
+                                                eff_steep_ey = 0.20
+                                                eff_steep_min = 0.0
+                                                eff_coast_min = 0.0
                                             if out.state == "locked":
                                                 auto_w = KamikazeHomingController.compute_w_pwm_duty(
                                                     ey=float(out.error_xy[1]),
                                                     dey=float(homing.last_error_vel[1]),
                                                     base_duty=cur_base,
                                                     max_duty=cur_max,
-                                                    steep_dive_min_duty=0.0,
+                                                    kp=eff_kp,
+                                                    steep_dive_min_duty=eff_steep_min,
+                                                    steep_dive_ey=eff_steep_ey,
                                                 )
                                             elif out.state == "coasting" and float(out.error_xy[1]) > 0.20:
                                                 auto_w = KamikazeHomingController.compute_w_pwm_duty(
@@ -2774,7 +3038,9 @@ def _run_recon_or_kamikaze(
                                                     dey=0.0,
                                                     base_duty=cur_base,
                                                     max_duty=cur_max,
-                                                    steep_dive_min_duty=0.0,
+                                                    kp=eff_kp,
+                                                    steep_dive_min_duty=eff_coast_min,
+                                                    steep_dive_ey=eff_steep_ey,
                                                 )
                                             else:
                                                 auto_w = cur_base
@@ -2786,7 +3052,16 @@ def _run_recon_or_kamikaze(
                                                 dt=dt,
                                                 ref_dt=0.10,
                                                 min_throttle=0.0,
-                                                max_pitch_roll=(0.78 if urg_dive else 0.58),
+                                                max_pitch_roll=(
+                                                    0.62
+                                                    if (
+                                                        auto_mission is not None
+                                                        and auto_mission.strike_locked
+                                                        and getattr(homing, "_locked_class", None) == "soldier"
+                                                        and out.profile != "acro_indoor"
+                                                    )
+                                                    else (0.78 if urg_dive else 0.58)
+                                                ),
                                             )
                                         else:
                                             frame_glide = bool(out.up <= 0.05)
@@ -3201,10 +3476,28 @@ def _run_recon_or_kamikaze(
 
                     if not args.no_window and hud_rgb is not None:
                         t_s0 = time.perf_counter()
+                        use_click_through = bool(
+                            getattr(args, "hud_click_through", False)
+                            or (args.live_control and args.hud_topmost)
+                        )
                         if not hud_win_created:
                             cv2.namedWindow(win_name, cv2.WINDOW_NORMAL)
                             if args.hud_size:
                                 cv2.resizeWindow(win_name, int(args.hud_size[0]), int(args.hud_size[1]))
+                            hud_pos = getattr(args, "hud_pos", None)
+                            if hud_pos:
+                                cv2.moveWindow(win_name, int(hud_pos[0]), int(hud_pos[1]))
+                            elif args.live_control and args.hud_topmost:
+                                try:
+                                    monitors = cap.get_monitors()
+                                    mon_idx = args.monitor if 0 <= args.monitor < len(monitors) else (1 if len(monitors) > 1 else 0)
+                                    mon = monitors[mon_idx]
+                                    hud_w = int(args.hud_size[0]) if args.hud_size else int(args.size[0])
+                                    park_x = int(mon["left"]) + int(mon["width"]) - hud_w - 16
+                                    park_y = int(mon["top"]) + 16
+                                    cv2.moveWindow(win_name, park_x, park_y)
+                                except Exception:
+                                    pass
                             if args.hud_topmost:
                                 try:
                                     cv2.setWindowProperty(win_name, cv2.WND_PROP_TOPMOST, 1)
@@ -3213,7 +3506,9 @@ def _run_recon_or_kamikaze(
                             hud_win_created = True
                         cv2.imshow(win_name, cv2.cvtColor(hud_rgb, cv2.COLOR_RGB2BGR))
                         if not affinity_applied:
-                            affinity_applied = _exclude_window_from_capture(win_name)
+                            affinity_applied = _exclude_window_from_capture(
+                                win_name, click_through=use_click_through
+                            )
                         key = cv2.waitKey(1) & 0xFF
                         try:
                             if cv2.getWindowProperty(win_name, cv2.WND_PROP_VISIBLE) < 1:

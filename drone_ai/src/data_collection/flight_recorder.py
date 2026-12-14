@@ -34,14 +34,29 @@ _VK_CODES: Dict[str, int] = {
     "t": 0x54,
     "f": 0x46,
     "r": 0x52,
+    "c": 0x43,
+    "x": 0x58,
+    "z": 0x5A,
+    "g": 0x47,
+    "v": 0x56,
+    "b": 0x42,
     "space": 0x20,
     "ctrl": 0x11,
     "shift": 0x10,
+    "alt": 0x12,
     "tab": 0x09,
+    "up": 0x26,
+    "down": 0x28,
+    "left": 0x25,
+    "right": 0x27,
+    "lmb": 0x01,
+    "rmb": 0x02,
+    "mmb": 0x04,
     "f6": 0x75,
     "f7": 0x76,
     "f8": 0x77,
     "f9": 0x78,
+    "f10": 0x79,
     "f12": 0x7B,
 }
 
@@ -216,6 +231,7 @@ class RawMouseTracker:
         self._lock = threading.Lock()
         self._dx: int = 0
         self._dy: int = 0
+        self._wheel: int = 0
         self._thread: Optional[threading.Thread] = None
         self._thread_id: int = 0
         self._hwnd: Optional[int] = None
@@ -271,10 +287,16 @@ class RawMouseTracker:
                     )
                     if copied >= ctypes.sizeof(_RAWINPUT):
                         raw = _RAWINPUT.from_buffer(buf)
-                        if raw.header.dwType == 0 and (raw.mouse.usFlags & 0x01) == 0:
-                            with self._lock:
-                                self._dx += int(raw.mouse.lLastX)
-                                self._dy += int(raw.mouse.lLastY)
+                        if raw.header.dwType == 0:
+                            is_rel = (raw.mouse.usFlags & 0x01) == 0
+                            has_wheel = (raw.mouse._buttons.usButtonFlags & 0x0400) != 0
+                            if is_rel or has_wheel:
+                                with self._lock:
+                                    if is_rel:
+                                        self._dx += int(raw.mouse.lLastX)
+                                        self._dy += int(raw.mouse.lLastY)
+                                    if has_wheel:
+                                        self._wheel += int(ctypes.c_short(raw.mouse._buttons.usButtonData).value)
                 return 0
             if msg == 0x0002:  # WM_DESTROY
                 user32.PostQuitMessage(0)
@@ -333,6 +355,13 @@ class RawMouseTracker:
             self._dx = 0
             self._dy = 0
         return dx, dy
+
+    def consume_wheel(self) -> int:
+        """Atomically return accumulated mouse wheel delta since last call."""
+        with self._lock:
+            wheel = self._wheel
+            self._wheel = 0
+        return wheel
 
     def stop(self) -> None:
         """Stop background Raw Input window loop cleanly."""

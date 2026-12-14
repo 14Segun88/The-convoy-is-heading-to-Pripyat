@@ -11,11 +11,15 @@ import numpy as np
 HEADER_H: int = 54
 
 CLASS_COLORS_BGR: Dict[int, Tuple[int, int, int]] = {
-    0: (40, 40, 245),    # soldier (red)
-    1: (0, 220, 255),    # window_opening (yellow)
-    2: (245, 210, 30),   # boat (cyan)
-    3: (60, 210, 70),    # building (green)
-    4: (20, 140, 255),   # vehicle (orange)
+    0: (40, 40, 245),    # soldier / highrise_9 (red)
+    1: (0, 220, 255),    # window_opening / wide_building (yellow)
+    2: (245, 210, 30),   # boat / key_building (cyan)
+    3: (60, 210, 70),    # building / soldier (green)
+    4: (20, 140, 255),   # vehicle / aa_system (orange)
+    5: (0, 140, 255),    # pickup_aa (deep orange)
+    6: (235, 95, 245),   # minigun (magenta)
+    7: (255, 225, 50),   # stugna_p (bright sky-cyan)
+    8: (55, 55, 255),    # district_p6 (bright red)
 }
 
 _IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
@@ -248,7 +252,8 @@ def render_labeler_frame(
         f"Labeled: {labeled_count}/{max(1, total_images)} | "
         f"Active: [{cls_idx + 1}] {cls_name}"
     )
-    line2 = "LMB=box  RMB/Bksp=undo  X=clear  C=copy  1-5=class  Space/->=next  <-=prev  0/E=empty  Esc/Q=quit"
+    cls_max = min(9, max(1, len(classes)))
+    line2 = f"LMB=box  RMB/Bksp=undo  X=clear  C=copy  1-{cls_max}=class  Space/->=next  <-=prev  0/E=empty  Esc/Q=quit"
     cv2.putText(canvas, line1, (10, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.54, active_color, 1, cv2.LINE_AA)
     cv2.putText(canvas, line2, (10, 43), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (205, 212, 224), 1, cv2.LINE_AA)
 

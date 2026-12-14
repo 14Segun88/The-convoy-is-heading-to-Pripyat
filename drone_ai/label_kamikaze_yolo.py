@@ -82,11 +82,25 @@ def main() -> int:
         raise FileNotFoundError(f"No labelable images found in {args.dir}")
 
     active_class = max(0, min(len(classes) - 1, int(args.default_class)))
-    idx = (
-        max(0, min(len(images) - 1, int(args.start_index)))
-        if args.start_index is not None
-        else find_first_unlabeled_index(images)
-    )
+    resume_file = Path(args.dir) / ".resume_index.txt"
+    if args.start_index is not None:
+        idx = max(0, min(len(images) - 1, int(args.start_index)))
+    else:
+        all_have_labels = all(p.with_suffix(".txt").exists() for p in images)
+        if all_have_labels and resume_file.exists():
+            try:
+                idx = max(0, min(len(images) - 1, int(resume_file.read_text(encoding="utf-8").strip())))
+            except Exception:
+                idx = 0
+        else:
+            idx = find_first_unlabeled_index(images)
+
+    def _persist_resume_index(cur_i: int) -> None:
+        try:
+            if Path(args.dir).exists():
+                resume_file.write_text(str(int(cur_i)), encoding="utf-8")
+        except Exception:
+            pass
 
     state: Dict[str, object] = {
         "boxes": [],
@@ -238,8 +252,10 @@ def main() -> int:
                 )
                 if idx + 1 < len(images):
                     idx += 1
+                    _persist_resume_index(idx)
                 else:
                     loaded_idx = -1
+                    _persist_resume_index(idx)
                     print(f"Reached last image ({len(images)}/{len(images)}). Press Q or Esc to finish.")
                 continue
 
@@ -256,7 +272,9 @@ def main() -> int:
                     )
                 if idx + 1 < len(images):
                     idx += 1
+                    _persist_resume_index(idx)
                 else:
+                    _persist_resume_index(idx)
                     print(f"Reached last image ({len(images)}/{len(images)}). Press Q or Esc to finish or Left/A to go back.")
                 continue
 
@@ -272,6 +290,7 @@ def main() -> int:
                         delete_if_empty=bool(state["dirty"] and not has_empty_marker),
                     )
                 idx = max(0, idx - 1)
+                _persist_resume_index(idx)
                 continue
 
             if action == "quit":
@@ -285,6 +304,7 @@ def main() -> int:
                         write_empty=False,
                         delete_if_empty=bool(state["dirty"] and not has_empty_marker),
                     )
+                _persist_resume_index(idx)
                 break
     finally:
         cv2.destroyAllWindows()
