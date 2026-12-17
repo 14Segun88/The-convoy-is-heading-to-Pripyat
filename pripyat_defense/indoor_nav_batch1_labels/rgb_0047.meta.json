@@ -1,0 +1,12 @@
+{
+  "image": "rgb_0047.png",
+  "building_key": "gastronom",
+  "building_title_ru": "Гастроном (ключ.)",
+  "building_class": "key_building",
+  "floor_index": 1,
+  "indoors": true,
+  "free_fly": true,
+  "fov_deg": 100.00,
+  "cam_loc_cm": [-20544.52, 18084.52, 179.83],
+  "cam_rot_deg": [-10.13, 57.68, 0.00]
+}

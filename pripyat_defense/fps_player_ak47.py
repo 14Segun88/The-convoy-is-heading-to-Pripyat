@@ -257,6 +257,16 @@ class FirstPersonSoldierAK47:
         self._sky_dome_actor = None
         self._was_fg = False
         self._ov_prev_cursor = None
+        self._arty_shake_queue = []
+        self._arty_shake_t = 0.0
+        self._arty_shake_dur = 0.0
+        self._arty_shake_amp = 0.0
+        self._arty_shake_phase = 0.0
+        self._arty_off_p = 0.0
+        self._arty_off_y = 0.0
+        self._arty_off_r = 0.0
+        self._arty_off_z = 0.0
+        self._arty_shake_peak_deg = 0.0
 
         self.sight_y_cm = 0.0
         self.sight_z_cm = 2.55
@@ -674,6 +684,16 @@ class FirstPersonSoldierAK47:
         self.kick_z_v = 0.0
         self.cam_shake_t = 0.0
         self.cam_shake_roll = 0.0
+        self._arty_shake_queue = []
+        self._arty_shake_t = 0.0
+        self._arty_shake_dur = 0.0
+        self._arty_shake_amp = 0.0
+        self._arty_shake_phase = 0.0
+        self._arty_off_p = 0.0
+        self._arty_off_y = 0.0
+        self._arty_off_r = 0.0
+        self._arty_off_z = 0.0
+        self._arty_shake_peak_deg = 0.0
         self.bolt_t = 0.0
         self.flash_t = 0.0
         self.hitmarker_t = 0.0
@@ -799,11 +819,85 @@ class FirstPersonSoldierAK47:
             self._reload_stage = 0
             self.set_banner(f"БОЕЦ РАНЕН ({source_ru})! Передислокация к штабу через 4 с...", 4.0)
 
+    def trigger_artillery_blast_shake(self, imp_xyz, n_shells: int = 2, is_bldg_hit: bool = False):
+        """Queues speed-of-sound delayed seismic/concussion shake when player is near 122mm blasts."""
+        ix, iy, iz = float(imp_xyz[0]), float(imp_xyz[1]), float(imp_xyz[2])
+        rd = getattr(self, "recon_drone", None)
+        drone_active = bool(rd and getattr(rd, "active", False))
+        tier_mul = 0.85 if int(n_shells) <= 4 else (1.15 if int(n_shells) <= 9 else 1.42)
+        if is_bldg_hit:
+            tier_mul *= 1.15
+
+        if drone_active:
+            d_dr_m = math.sqrt((ix - float(rd.x)) ** 2 + (iy - float(rd.y)) ** 2 + (iz - float(rd.z)) ** 2) * 0.01
+            if d_dr_m <= 115.0:
+                atten_d = (1.0 - d_dr_m / 115.0) ** 1.35
+                jolt = 0.35 * tier_mul * atten_d
+                try:
+                    rd.pitch = max(-85.0, min(15.0, float(rd.pitch) + self.rng.uniform(-1.0, 1.0) * jolt))
+                    rd.yaw = float(rd.yaw) + self.rng.uniform(-0.8, 0.8) * jolt
+                except Exception:
+                    pass
+            return
+
+        if self.overview_mode:
+            return
+        d_sol_m = math.sqrt((ix - self.x) ** 2 + (iy - self.y) ** 2 + (iz - (self.z + 100.0)) ** 2) * 0.01
+        max_r_m = 165.0
+        if d_sol_m > max_r_m:
+            return
+        delay_s = min(0.55, max(0.0, d_sol_m / 343.0))
+        atten = (1.0 - d_sol_m / max_r_m) ** 1.40
+        amp = min(2.6, 1.85 * tier_mul * atten)
+        dur_s = min(1.15, 0.48 + 0.36 * tier_mul * atten)
+        if len(self._arty_shake_queue) >= 16:
+            self._arty_shake_queue.pop(0)
+        self._arty_shake_queue.append([delay_s, amp, dur_s, bool(is_bldg_hit)])
+
+    def _tick_artillery_blast_shake(self, dt: float):
+        if self._arty_shake_queue:
+            rem_q = []
+            for item in self._arty_shake_queue:
+                item[0] -= dt
+                if item[0] <= 0.0:
+                    amp = float(item[1])
+                    dur_s = float(item[2])
+                    self._arty_shake_amp = min(2.8, math.hypot(self._arty_shake_amp, amp))
+                    self._arty_shake_dur = max(self._arty_shake_dur - self._arty_shake_t, dur_s)
+                    self._arty_shake_t = 0.0
+                    self.recoil_back_v += 24.0 * amp
+                    self.kick_roll_v += self.rng.uniform(-1.0, 1.0) * 42.0 * amp
+                    self.kick_z_v -= 26.0 * amp
+                else:
+                    rem_q.append(item)
+            self._arty_shake_queue = rem_q
+
+        if self._arty_shake_dur > 0.0 and self._arty_shake_t < self._arty_shake_dur:
+            self._arty_shake_t += dt
+            self._arty_shake_phase += dt
+            env = self._arty_shake_amp * ((1.0 - min(1.0, self._arty_shake_t / max(0.05, self._arty_shake_dur))) ** 1.65)
+            ph = self._arty_shake_phase
+            self._arty_off_p = env * (1.35 * math.sin(ph * 54.0) + 0.75 * math.cos(ph * 148.0))
+            self._arty_off_y = env * (0.95 * math.cos(ph * 47.0 + 0.8) + 0.55 * math.sin(ph * 133.0))
+            self._arty_off_r = env * (1.85 * math.sin(ph * 41.0 + 1.4) + 0.70 * math.cos(ph * 119.0))
+            self._arty_off_z = env * (6.2 * math.sin(ph * 51.0) + 2.8 * math.cos(ph * 127.0))
+            mag_deg = math.sqrt(self._arty_off_p ** 2 + self._arty_off_y ** 2 + self._arty_off_r ** 2)
+            if mag_deg > self._arty_shake_peak_deg:
+                self._arty_shake_peak_deg = mag_deg
+        else:
+            self._arty_off_p = 0.0
+            self._arty_off_y = 0.0
+            self._arty_off_r = 0.0
+            self._arty_off_z = 0.0
+            self._arty_shake_amp = 0.0
+            self._arty_shake_t = 0.0
+            self._arty_shake_dur = 0.0
+
     def _eye_loc_rot(self):
-        cam_p = max(-85.0, min(85.0, self.pitch + self.recoil_pitch))
-        cam_y = self.yaw + self.recoil_yaw
-        cam_r = self.cam_shake_roll if self.cam_shake_t > 0.0 else 0.0
-        bob_z = (math.sin(self.bob_phase) * (2.6 if self.sprinting else 1.5)) if (self.grounded and self.speed_2d > 40.0 and not self.ads) else 0.0
+        cam_p = max(-85.0, min(85.0, self.pitch + self.recoil_pitch + self._arty_off_p))
+        cam_y = self.yaw + self.recoil_yaw + self._arty_off_y
+        cam_r = (self.cam_shake_roll if self.cam_shake_t > 0.0 else 0.0) + self._arty_off_r
+        bob_z = ((math.sin(self.bob_phase) * (2.6 if self.sprinting else 1.5)) if (self.grounded and self.speed_2d > 40.0 and not self.ads) else 0.0) + self._arty_off_z
         return unreal.Vector(self.x, self.y, self.z + self.eye_h + bob_z), unreal.Rotator(cam_r, cam_p, cam_y)
 
     def _eject_shell(self, w_loc, w_rot):
@@ -2017,6 +2111,7 @@ class FirstPersonSoldierAK47:
                     pass
 
         self._tick_fps_tracers(dt)
+        self._tick_artillery_blast_shake(dt)
         if getattr(self, "recon_drone", None) and (not self.recon_drone.active):
             self.recon_drone.step_idle_loiter(dt)
         self._sync_camera_and_viewmodel(dt)
@@ -2169,5 +2264,6 @@ class FirstPersonSoldierAK47:
             "recon_drone": self.recon_drone.hud_dict() if getattr(self, "recon_drone", None) else {},
             "pve_bot": self._build_pve_bot_hud(),
             "kills": int(self.player_kills),
+            "arty_shake_peak_deg": round(float(getattr(self, "_arty_shake_peak_deg", 0.0)), 3),
             "banner": self.status_banner if self.status_banner_t > 0.0 else "",
         }

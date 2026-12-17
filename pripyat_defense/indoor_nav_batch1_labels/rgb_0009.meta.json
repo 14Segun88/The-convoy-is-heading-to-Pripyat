@@ -1,0 +1,12 @@
+{
+  "image": "rgb_0009.png",
+  "building_key": "himchistka",
+  "building_title_ru": "Химчистка / Прачечная (ключ.)",
+  "building_class": "key_building",
+  "floor_index": 0,
+  "indoors": false,
+  "free_fly": false,
+  "fov_deg": 86.00,
+  "cam_loc_cm": [-15603.16, 33059.29, 114.14],
+  "cam_rot_deg": [57.70, -89.90, 0.00]
+}

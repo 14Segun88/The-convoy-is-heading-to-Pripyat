@@ -22,8 +22,10 @@ CACHE_ZIP = os.path.join(VFX_KIT_DIR, "open_cc0_explosions.zip")
 TEX_DIR = os.path.join(VFX_KIT_DIR, "textures")
 
 SOURCES = {
-    "T_Arty_HE_Flipbook_A.png": "Free - 2D Explosion Animations/Half Sized/explosion 2.png",
-    "T_Arty_HE_Flipbook_B.png": "Free - 2D Explosion Animations/Half Sized/explosion 3.png",
+    "T_Arty_HE_Flipbook_A.png": ("Free - 2D Explosion Animations/Half Sized/explosion 2.png", False),
+    "T_Arty_HE_Flipbook_B.png": ("Free - 2D Explosion Animations/Half Sized/explosion 3.png", False),
+    "T_Arty_HE_Flipbook_C.png": ("Free - 2D Explosion Animations/Half Sized/explosion 1.png", False),
+    "T_Arty_HE_Flipbook_D_Smoke.png": ("Free - 2D Explosion Animations/Half Sized/explosion 4.png", True),
 }
 
 
@@ -47,7 +49,7 @@ def _download_zip_if_needed() -> str:
     return CACHE_ZIP
 
 
-def _process_flipbook_8x8(img_bytes: bytes, out_path: str) -> None:
+def _process_flipbook_8x8(img_bytes: bytes, out_path: str, smoke_mode: bool = False) -> None:
     im = Image.open(io.BytesIO(img_bytes)).convert("RGBA")
     w, h = im.size
     if (w, h) != (2048, 2048):
@@ -77,19 +79,31 @@ def _process_flipbook_8x8(img_bytes: bytes, out_path: str) -> None:
             rgb = cell[..., :3]
             alp = cell[..., 3]
 
-            # Late-frame smoke toning: keep fiery frames 0..20 bright/hot, shift frames 14..60
-            # toward dark grey-brown HE artillery cordite + pulverized concrete smoke
-            smoke_w = float(np.clip((f_idx - 12.0) / 24.0, 0.0, 1.0))
-            if smoke_w > 0.0:
-                lum = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
-                ash = np.stack([lum * 0.94, lum * 0.92, lum * 0.90], axis=-1)
-                rgb = rgb * (1.0 - 0.65 * smoke_w) + ash * (0.65 * smoke_w)
-                # Slightly boost mid-late smoke density, then cleanly taper 52..63
-                if f_idx <= 52:
-                    alp = np.clip(alp * (1.0 + 0.22 * smoke_w), 0.0, 1.0)
-                else:
-                    tail = 1.0 - 0.55 * ((f_idx - 52.0) / 11.0)
-                    alp = np.clip(alp * tail, 0.0, 1.0)
+            if smoke_mode:
+                smoke_w = float(np.clip((f_idx - 3.0) / 10.0, 0.0, 1.0))
+                if smoke_w > 0.0:
+                    lum = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+                    ash = np.stack([lum * 0.64, lum * 0.61, lum * 0.58], axis=-1)
+                    rgb = rgb * (1.0 - 0.85 * smoke_w) + ash * (0.85 * smoke_w)
+                    if f_idx <= 54:
+                        alp = np.clip(alp * (1.0 + 0.36 * smoke_w), 0.0, 1.0)
+                    else:
+                        tail = 1.0 - 0.70 * ((f_idx - 54.0) / 9.0)
+                        alp = np.clip(alp * tail, 0.0, 1.0)
+            else:
+                # Late-frame smoke toning: keep fiery frames 0..20 bright/hot, shift frames 14..60
+                # toward dark grey-brown HE artillery cordite + pulverized concrete smoke
+                smoke_w = float(np.clip((f_idx - 12.0) / 24.0, 0.0, 1.0))
+                if smoke_w > 0.0:
+                    lum = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+                    ash = np.stack([lum * 0.94, lum * 0.92, lum * 0.90], axis=-1)
+                    rgb = rgb * (1.0 - 0.65 * smoke_w) + ash * (0.65 * smoke_w)
+                    # Slightly boost mid-late smoke density, then cleanly taper 52..63
+                    if f_idx <= 52:
+                        alp = np.clip(alp * (1.0 + 0.22 * smoke_w), 0.0, 1.0)
+                    else:
+                        tail = 1.0 - 0.55 * ((f_idx - 52.0) / 11.0)
+                        alp = np.clip(alp * tail, 0.0, 1.0)
 
             cell[..., :3] = np.clip(rgb, 0.0, 1.0)
             cell[..., 3] = np.clip(alp, 0.0, 1.0)
@@ -106,11 +120,11 @@ def main() -> None:
     zpath = _download_zip_if_needed()
     with zipfile.ZipFile(zpath, "r") as zf:
         names = set(zf.namelist())
-        for dst_name, inner_name in SOURCES.items():
+        for dst_name, (inner_name, smoke_mode) in SOURCES.items():
             if inner_name not in names:
                 raise RuntimeError(f"Expected entry missing in zip: {inner_name}")
             raw_bytes = zf.read(inner_name)
-            _process_flipbook_8x8(raw_bytes, os.path.join(TEX_DIR, dst_name))
+            _process_flipbook_8x8(raw_bytes, os.path.join(TEX_DIR, dst_name), smoke_mode=smoke_mode)
 
 
 if __name__ == "__main__":

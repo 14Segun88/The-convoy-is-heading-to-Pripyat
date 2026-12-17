@@ -177,6 +177,18 @@ def _spawn_frontline_atmosphere_pool_in_editor(sandbox_p6_mode: bool = False):
                         fg.set_editor_property(fn, val)
                     except Exception:
                         pass
+        elif act.get_actor_label() == "Pripyat2009_Overcast_SkyDome":
+            try:
+                act.set_mobility(unreal.ComponentMobility.MOVABLE)
+            except Exception:
+                pass
+            smc_sd = act.get_component_by_class(unreal.StaticMeshComponent)
+            if smc_sd:
+                try:
+                    smc_sd.set_mobility(unreal.ComponentMobility.MOVABLE)
+                    smc_sd.set_editor_property("cast_shadow", False)
+                except Exception:
+                    pass
         elif isinstance(act, unreal.PostProcessVolume) and ("Def_Frontline_PPV" not in {str(t) for t in act.tags}):
             try:
                 if act.get_editor_property("unbound") or (existing_ppv is None):
@@ -274,7 +286,7 @@ def _spawn_frontline_atmosphere_pool_in_editor(sandbox_p6_mode: bool = False):
     sm_arty_quad = unreal.load_asset("/Game/Pripyat2009/BC2Showcase/SM_BC2_BillboardQuad")
     mat_arty_flip = unreal.load_asset("/Game/Pripyat2009/VFXKit/M_Arty_HE_Flipbook_64")
     if sm_arty_quad:
-        for i in range(28):
+        for i in range(36):
             af = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, park_f, zrot_f)
             if not af:
                 continue
@@ -291,6 +303,27 @@ def _spawn_frontline_atmosphere_pool_in_editor(sandbox_p6_mode: bool = False):
             smc_f.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
             smc_f.set_cull_distance(58000.0)
             af.tags = [unreal.Name("DefPool"), unreal.Name("Def_ArtyHEFlip")]
+
+    ps_arty_smk = unreal.load_asset("/Game/StarterContent/Particles/P_Smoke")
+    if ps_arty_smk:
+        for i in range(8):
+            em_as = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.Emitter, park_f, zrot_f)
+            if em_as:
+                em_as.set_actor_label(f"Def_ArtyLingeringSmoke_{i:02d}")
+                em_as.set_actor_hidden_in_game(False)
+                em_as.set_actor_scale3d(unreal.Vector(1.5, 1.5, 1.7))
+                psc_as = em_as.particle_system_component
+                psc_as.set_mobility(unreal.ComponentMobility.MOVABLE)
+                psc_as.set_template(ps_arty_smk)
+                psc_as.set_auto_activate(False)
+                psc_as.deactivate()
+                try:
+                    psc_as.set_cull_distance(42000.0)
+                    psc_as.set_editor_property("cast_shadow", False)
+                except Exception:
+                    pass
+                em_as.set_editor_property("auto_destroy_when_finished", False)
+                em_as.tags = [unreal.Name("DefPool"), unreal.Name("Def_ArtyLingeringSmoke")]
 
     if sandbox_p6_mode:
         ps_smoke = unreal.load_asset("/Game/StarterContent/Particles/P_Smoke")
@@ -898,6 +931,11 @@ class PripyatDefenseRuntime:
         self.mat_arty_flip = unreal.load_asset("/Game/Pripyat2009/VFXKit/M_Arty_HE_Flipbook_64")
         self.tex_arty_flip_a = unreal.load_asset("/Game/Pripyat2009/VFXKit/Textures/T_Arty_HE_Flipbook_A")
         self.tex_arty_flip_b = unreal.load_asset("/Game/Pripyat2009/VFXKit/Textures/T_Arty_HE_Flipbook_B")
+        self.tex_arty_flip_c = unreal.load_asset("/Game/Pripyat2009/VFXKit/Textures/T_Arty_HE_Flipbook_C")
+        self.tex_arty_flip_d_smoke = unreal.load_asset("/Game/Pripyat2009/VFXKit/Textures/T_Arty_HE_Flipbook_D_Smoke")
+        self.pool_arty_lingering_smoke = []
+        self.c_arty_lingering_smoke = 0
+        self.active_lingering_smokes = []
         self.p6_war_emitters = []
         self.frontline_ppv = None
         self.sensor_recon = None
@@ -944,8 +982,11 @@ class PripyatDefenseRuntime:
                 self.pool_flare_smoke.append(a)
             elif "Def_P6_WarSmoke" in ts_em:
                 self.p6_war_emitters.append(a)
+            elif "Def_ArtyLingeringSmoke" in ts_em:
+                self.pool_arty_lingering_smoke.append(a)
         self.p6_war_emitters.sort(key=lambda x: x.get_actor_label())
         self.pool_flare_smoke.sort(key=lambda x: x.get_actor_label())
+        self.pool_arty_lingering_smoke.sort(key=lambda x: x.get_actor_label())
 
         for lt in unreal.GameplayStatics.get_all_actors_of_class(w_sim, unreal.PointLight):
             if not lt:
@@ -1051,6 +1092,16 @@ class PripyatDefenseRuntime:
         self.fill_a = None
         self.fill_b = None
         self.fog_act = None
+        self.skydome_act = None
+        self.skydome_mid = None
+        self._crimson_alpha = 0.0
+        self._crimson_target = 0.0
+        self._crimson_hold_t = 0.0
+        self._barrage_fog_alpha = 0.0
+        self._barrage_fog_target = 0.0
+        self._barrage_fog_hold_t = 0.0
+        self._atmo_step_acc = 0.0
+        self._last_salvo_shells = 0
         for a in unreal.GameplayStatics.get_all_actors_of_class(w_sim, unreal.Actor):
             if not a:
                 continue
@@ -1074,6 +1125,16 @@ class PripyatDefenseRuntime:
                 self.fill_b = a
             elif lbl == "Pripyat2009_Mist":
                 self.fog_act = a
+            elif lbl == "Pripyat2009_Overcast_SkyDome":
+                self.skydome_act = a
+                try:
+                    smc_sky = a.get_component_by_class(unreal.StaticMeshComponent)
+                    sky_mat = unreal.load_asset("/Game/Pripyat2009/Materials/M_Zone_SkyDome")
+                    if smc_sky and sky_mat:
+                        smc_sky.set_mobility(unreal.ComponentMobility.MOVABLE)
+                        self.skydome_mid = smc_sky.create_dynamic_material_instance(0, sky_mat)
+                except Exception:
+                    self.skydome_mid = None
 
         self.tracer_mats = {
             "HUMAN": unreal.load_asset(f"{DEF_PKG}/M_Def_Tracer_Warm"),
@@ -1338,6 +1399,121 @@ class PripyatDefenseRuntime:
                     fg.set_fog_density(p["fog_den"])
         except Exception:
             pass
+        if (getattr(self, "_crimson_alpha", 0.0) > 0.001) or (getattr(self, "_barrage_fog_alpha", 0.0) > 0.001):
+            self._apply_barrage_atmosphere_overlay()
+
+    def _apply_barrage_atmosphere_overlay(self, force_reset: bool = False):
+        p = getattr(self, "_tod_active", None) or TOD_PRESETS.get(getattr(self, "tod_current", "DAY"), TOD_PRESETS["DAY"])
+        ca = 0.0 if force_reset else max(0.0, min(1.0, float(getattr(self, "_crimson_alpha", 0.0))))
+        fa = 0.0 if force_reset else max(0.0, min(1.0, float(getattr(self, "_barrage_fog_alpha", 0.0))))
+
+        if getattr(self, "skydome_mid", None):
+            try:
+                sky_c = self._lerp_c3((0.68, 0.70, 0.67), (1.48, 0.24, 0.17), ca)
+                self.skydome_mid.set_vector_parameter_value(
+                    unreal.Name("SkyTint"),
+                    unreal.LinearColor(sky_c[0], sky_c[1], sky_c[2], 1.0),
+                )
+            except Exception:
+                pass
+
+        try:
+            if self.sky_light:
+                sc_c = self.sky_light.get_component_by_class(unreal.SkyLightComponent)
+                if sc_c:
+                    sk_c = self._lerp_c3(p["sky_col"], (1.18, 0.25, 0.18), ca)
+                    sc_c.set_intensity(float(p["sky_int"]) * (1.0 + 0.14 * ca))
+                    sc_c.set_light_color(unreal.LinearColor(sk_c[0], sk_c[1], sk_c[2], 1.0))
+        except Exception:
+            pass
+
+        try:
+            if self.sun_light:
+                lc = self.sun_light.get_component_by_class(unreal.DirectionalLightComponent)
+                if lc:
+                    sn_c = self._lerp_c3(p["sun_col"], (1.06, 0.42, 0.30), ca * 0.85)
+                    lc.set_light_color(unreal.LinearColor(sn_c[0], sn_c[1], sn_c[2], 1.0), True)
+        except Exception:
+            pass
+
+        try:
+            if self.fog_act:
+                fg = self.fog_act.get_component_by_class(unreal.ExponentialHeightFogComponent)
+                if fg:
+                    base_den = float(p["fog_den"])
+                    base_fc = p["fog_col"]
+                    den = base_den + (0.030 * fa) + (0.0025 * ca * (1.0 - fa))
+                    start_dist = 3800.0 * (1.0 - 0.90 * fa)
+                    falloff = 0.16 - 0.075 * fa
+                    ash_fc = self._lerp_c3(base_fc, (0.50, 0.49, 0.47), min(1.0, fa * 1.15))
+                    fin_fc = self._lerp_c3(ash_fc, (0.68, 0.22, 0.17), ca * (0.65 + 0.35 * fa))
+                    fg.set_fog_density(den)
+                    fg.set_start_distance(start_dist)
+                    fg.set_fog_height_falloff(falloff)
+                    fg.set_fog_inscattering_color(unreal.LinearColor(fin_fc[0], fin_fc[1], fin_fc[2], 1.0))
+                    try:
+                        fg.set_editor_property("enable_volumetric_fog", False)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    def register_artillery_shell_impact(self, imp_xyz, salvo_shells: int = 2):
+        """Escalates Crimson Sky (5-12 shells) & slowly dissipating District Fog (10-12 shells) without FPS hit."""
+        n_sh = int(salvo_shells)
+        self._last_salvo_shells = n_sh
+        if n_sh >= 5:
+            if n_sh <= 9:
+                self._crimson_target = min(0.82, max(self._crimson_target, 0.38) + 0.18)
+                self._crimson_hold_t = max(self._crimson_hold_t, 10.0)
+            else:
+                self._crimson_target = min(1.0, max(self._crimson_target, 0.46) + 0.18)
+                self._crimson_hold_t = max(self._crimson_hold_t, 12.5)
+        if n_sh >= 10:
+            self._barrage_fog_target = min(1.0, max(self._barrage_fog_target, 0.34) + 0.15)
+            self._barrage_fog_hold_t = max(self._barrage_fog_hold_t, 8.5)
+
+    def _tick_barrage_atmosphere(self, dt: float):
+        if self.active_lingering_smokes:
+            rem_smk = []
+            for it in self.active_lingering_smokes:
+                it["rem"] -= dt
+                if it["rem"] <= 0.0:
+                    try:
+                        psc = it["em"].particle_system_component
+                        if psc:
+                            psc.deactivate_system()
+                    except Exception:
+                        pass
+                else:
+                    rem_smk.append(it)
+            self.active_lingering_smokes = rem_smk
+
+        was_active = (self._crimson_alpha > 1e-4) or (self._barrage_fog_alpha > 1e-4) or (self._crimson_target > 1e-4) or (self._barrage_fog_target > 1e-4)
+        if not was_active:
+            return
+
+        if self._crimson_alpha < self._crimson_target:
+            self._crimson_alpha = min(self._crimson_target, self._crimson_alpha + dt * 0.55)
+        elif self._crimson_hold_t > 0.0:
+            self._crimson_hold_t = max(0.0, self._crimson_hold_t - dt)
+        else:
+            self._crimson_target = 0.0
+            self._crimson_alpha = max(0.0, self._crimson_alpha - dt / 14.0)
+
+        if self._barrage_fog_alpha < self._barrage_fog_target:
+            self._barrage_fog_alpha = min(self._barrage_fog_target, self._barrage_fog_alpha + dt * 0.42)
+        elif self._barrage_fog_hold_t > 0.0:
+            self._barrage_fog_hold_t = max(0.0, self._barrage_fog_hold_t - dt)
+        else:
+            self._barrage_fog_target = 0.0
+            self._barrage_fog_alpha = max(0.0, self._barrage_fog_alpha - dt / 38.0)
+
+        self._atmo_step_acc += dt
+        settled = (self._crimson_alpha <= 1e-4) and (self._barrage_fog_alpha <= 1e-4) and (self._crimson_target <= 1e-4) and (self._barrage_fog_target <= 1e-4)
+        if self._atmo_step_acc >= 0.10 or settled:
+            self._atmo_step_acc = 0.0
+            self._apply_barrage_atmosphere_overlay(force_reset=settled)
 
     def apply_time_of_day(self, phase: str, instant: bool = False):
         if phase not in TOD_PRESETS:
@@ -1405,6 +1581,23 @@ class PripyatDefenseRuntime:
                 em_f.set_actor_location(unreal.Vector(-85000.0, 420000.0, -4000.0), False, False)
             except Exception:
                 pass
+        for em_as in getattr(self, "pool_arty_lingering_smoke", []):
+            try:
+                em_as.particle_system_component.deactivate_system()
+                em_as.set_actor_location(unreal.Vector(-85000.0, 420000.0, -4000.0), False, False)
+            except Exception:
+                pass
+        self.active_lingering_smokes = []
+        self.c_arty_lingering_smoke = 0
+        self._crimson_alpha = 0.0
+        self._crimson_target = 0.0
+        self._crimson_hold_t = 0.0
+        self._barrage_fog_alpha = 0.0
+        self._barrage_fog_target = 0.0
+        self._barrage_fog_hold_t = 0.0
+        self._atmo_step_acc = 0.0
+        self._last_salvo_shells = 0
+        self._apply_barrage_atmosphere_overlay(force_reset=True)
         for da in self.pool_scorch_decals:
             da.set_actor_hidden_in_game(True)
             dc = da.get_component_by_class(unreal.DecalComponent)
@@ -1474,8 +1667,8 @@ class PripyatDefenseRuntime:
             self._show(act)
         self.spawn_scorch_decal(loc_xyz, (nx, ny, nz), radius_cm=float(diameter_cm) * 0.56)
 
-    def spawn_artillery_he_explosion(self, imp_xyz, norm_xyz, fl_z, is_bldg_hit: bool = False, scale_mul: float = 1.0):
-        """Plays open-source CC0 64-frame GPU-interpolated HE detonation + concrete ejecta & dust."""
+    def spawn_artillery_he_explosion(self, imp_xyz, norm_xyz, fl_z, is_bldg_hit: bool = False, scale_mul: float = 1.0, salvo_shells: int = 2):
+        """Plays open-source CC0 64-frame GPU-interpolated HE detonation + 3-tier smoke escalation."""
         ix, iy, iz = float(imp_xyz[0]), float(imp_xyz[1]), float(imp_xyz[2])
         nx, ny, nz = float(norm_xyz[0]), float(norm_xyz[1]), float(norm_xyz[2])
         nl = math.sqrt(nx * nx + ny * ny + nz * nz)
@@ -1484,11 +1677,14 @@ class PripyatDefenseRuntime:
         else:
             nx, ny, nz = nx / nl, ny / nl, nz / nl
 
+        n_sh = int(salvo_shells)
+        smoke_tier = 1 if n_sh <= 4 else (2 if n_sh <= 9 else 3)
+
         de = getattr(self, "destr_eng", None)
         cam_l, _ = unreal.EditorLevelLibrary.get_level_viewport_camera_info()
+        cam_dist = math.hypot(cam_l.x - ix, cam_l.y - iy)
         if de:
-            de._schedule_camera_shake(ix, iy, iz, cam_l, strength=0.95)
-            cam_dist = math.hypot(cam_l.x - ix, cam_l.y - iy)
+            de._schedule_camera_shake(ix, iy, iz, cam_l, strength=(0.82 if smoke_tier == 1 else (1.05 if smoke_tier == 2 else 1.25)))
             if cam_dist < 22000.0 and getattr(de, "flash_light", None):
                 de.flash_light.set_actor_hidden_in_game(False)
                 de.flash_light.set_actor_location(unreal.Vector(ix + nx * 160.0, iy + ny * 160.0, iz + 200.0), False, True)
@@ -1497,15 +1693,18 @@ class PripyatDefenseRuntime:
 
         if not self.pool_arty_flip:
             if de:
-                de.spawn_detonation_vfx((ix, iy, iz), fl_z, scale_mul=scale_mul, emit_rising_plume=True)
+                de.spawn_detonation_vfx((ix, iy, iz), fl_z, scale_mul=scale_mul, emit_rising_plume=(smoke_tier >= 2))
             return
 
         wvx = float(getattr(de, "wind_vx", 2350.0)) if de else 2350.0
         wvy = float(getattr(de, "wind_vy", -1750.0)) if de else -1750.0
+        tier_sc = 0.90 if smoke_tier == 1 else (1.04 if smoke_tier == 2 else 1.15)
+        tex_pri = self.tex_arty_flip_c if (self.tex_arty_flip_c and (self.c_arty_flip % 2 == 1)) else (self.tex_arty_flip_a or self.tex_arty_flip_b)
+        tex_sec = self.tex_arty_flip_b or self.tex_arty_flip_c or self.tex_arty_flip_a
 
         layers = [
             {
-                "tex": self.tex_arty_flip_a or self.tex_arty_flip_b,
+                "tex": tex_pri,
                 "delay": 0.0,
                 "frame_start": 3.0,
                 "frame_pow": 0.56,
@@ -1515,16 +1714,17 @@ class PripyatDefenseRuntime:
                 "vx": nx * (260.0 if is_bldg_hit else 85.0) + wvx * 0.08,
                 "vy": ny * (260.0 if is_bldg_hit else 85.0) + wvy * 0.08,
                 "vz": 410.0,
-                "sc0": 9.8 * scale_mul,
-                "sc1": 23.5 * scale_mul,
-                "dur": 1.95,
+                "sc0": 9.8 * scale_mul * tier_sc,
+                "sc1": 23.0 * scale_mul * tier_sc,
+                "dur": 1.80 if smoke_tier == 1 else (1.95 if smoke_tier == 2 else 2.08),
                 "flash_peak": 4.2,
                 "tint": unreal.LinearColor(0.88, 0.84, 0.80, 1.0),
                 "smoke_mul": 0.85,
+                "alpha_mul": 0.92 if smoke_tier == 1 else 0.96,
                 "roll": float(self.rng.uniform(-9.0, 9.0)),
             },
             {
-                "tex": self.tex_arty_flip_b or self.tex_arty_flip_a,
+                "tex": tex_sec,
                 "delay": 0.03,
                 "frame_start": 10.0,
                 "frame_pow": 0.60,
@@ -1534,21 +1734,44 @@ class PripyatDefenseRuntime:
                 "vx": nx * (490.0 if is_bldg_hit else 160.0) + wvx * 0.12,
                 "vy": ny * (490.0 if is_bldg_hit else 160.0) + wvy * 0.12,
                 "vz": max(210.0, nz * 310.0 + 250.0),
-                "sc0": 10.6 * scale_mul,
-                "sc1": 26.0 * scale_mul,
-                "dur": 2.40,
+                "sc0": 10.4 * scale_mul * tier_sc,
+                "sc1": 25.0 * scale_mul * tier_sc,
+                "dur": 2.15 if smoke_tier == 1 else (2.45 if smoke_tier == 2 else 2.65),
                 "flash_peak": 2.4,
                 "tint": unreal.LinearColor(0.72, 0.68, 0.64, 1.0),
-                "smoke_mul": 0.78,
+                "smoke_mul": 0.80,
+                "alpha_mul": 0.85 if smoke_tier == 1 else 0.94,
                 "roll": float(self.rng.uniform(-14.0, 14.0)),
             },
         ]
+        if smoke_tier >= 2:
+            layers.append({
+                "tex": self.tex_arty_flip_d_smoke or self.tex_arty_flip_b or self.tex_arty_flip_a,
+                "delay": 0.14 if smoke_tier == 2 else 0.12,
+                "frame_start": 8.0 if smoke_tier == 2 else 6.0,
+                "frame_pow": 0.72 if smoke_tier == 2 else 0.78,
+                "x": ix + nx * 195.0,
+                "y": iy + ny * 195.0,
+                "z": max(float(fl_z) + 210.0, iz + 165.0),
+                "vx": nx * (220.0 if is_bldg_hit else 90.0) + wvx * (0.22 if smoke_tier == 2 else 0.26),
+                "vy": ny * (220.0 if is_bldg_hit else 90.0) + wvy * (0.22 if smoke_tier == 2 else 0.26),
+                "vz": 320.0 if smoke_tier == 2 else 385.0,
+                "sc0": (12.0 if smoke_tier == 2 else 13.8) * scale_mul,
+                "sc1": (30.0 if smoke_tier == 2 else 36.5) * scale_mul,
+                "dur": 4.20 if smoke_tier == 2 else 5.40,
+                "flash_peak": 0.35 if smoke_tier == 2 else 0.40,
+                "tint": unreal.LinearColor(0.46, 0.44, 0.42, 1.0) if smoke_tier == 2 else unreal.LinearColor(0.38, 0.36, 0.35, 1.0),
+                "smoke_mul": 0.92 if smoke_tier == 2 else 0.95,
+                "alpha_mul": 0.90 if smoke_tier == 2 else 0.95,
+                "roll": float(self.rng.uniform(-18.0, 18.0)),
+            })
 
         for lyr in layers:
             af = self.pool_arty_flip[self.c_arty_flip % len(self.pool_arty_flip)]
             self.c_arty_flip += 1
             self.active_arty_flips = [it for it in self.active_arty_flips if it["act"] != af]
             mid = self.arty_flip_mids.get(af)
+            a_pk = float(lyr.get("alpha_mul", 0.96))
             if mid:
                 if lyr["tex"]:
                     mid.set_texture_parameter_value(unreal.Name("FlipbookTex"), lyr["tex"])
@@ -1556,7 +1779,7 @@ class PripyatDefenseRuntime:
                 mid.set_scalar_parameter_value(unreal.Name("SmokeTintMul"), float(lyr["smoke_mul"]))
                 mid.set_scalar_parameter_value(unreal.Name("Frame"), float(lyr["frame_start"]))
                 mid.set_scalar_parameter_value(unreal.Name("FlashBoost"), float(lyr["flash_peak"]))
-                mid.set_scalar_parameter_value(unreal.Name("AlphaMul"), 0.96)
+                mid.set_scalar_parameter_value(unreal.Name("AlphaMul"), a_pk)
             af.static_mesh_component.set_world_scale3d(unreal.Vector(1.0, lyr["sc0"], lyr["sc0"]))
             rot = de._face_camera_rot(lyr["x"], lyr["y"], lyr["z"], cam_l, lyr["roll"]) if de else unreal.Rotator(lyr["roll"], 0.0, 0.0)
             af.set_actor_location_and_rotation(unreal.Vector(lyr["x"], lyr["y"], lyr["z"]), rot, False, True)
@@ -1571,6 +1794,7 @@ class PripyatDefenseRuntime:
                 "frame_start": lyr["frame_start"],
                 "frame_pow": lyr["frame_pow"],
                 "flash_peak": lyr["flash_peak"],
+                "alpha_peak": a_pk,
                 "t": 0.0,
                 "dur": lyr["dur"],
                 "x": lyr["x"],
@@ -1585,10 +1809,10 @@ class PripyatDefenseRuntime:
                 "shown": (lyr["delay"] <= 0.0),
             })
 
-        # Distance-LOD & strict caps on concrete shards + dust puffs to keep 5-min combat >= 40 FPS
+        # Tier-escalated pooled SubUV plumes, crater lingering smoke & concrete shards (zero SpawnActor!)
         if de:
-            n_puffs = 2 if cam_dist < 16000.0 else 1
-            n_shards = 5 if cam_dist < 16000.0 else (2 if cam_dist < 32000.0 else 0)
+            n_puffs = 1 if smoke_tier == 1 else (2 if cam_dist < 18000.0 else 1)
+            n_shards = (3 if cam_dist < 16000.0 else 1) if smoke_tier == 1 else (5 if cam_dist < 16000.0 else (2 if cam_dist < 32000.0 else 0))
             for _ in range(n_puffs):
                 if len(de.active_smokes) >= 18:
                     old_s = de.active_smokes.pop(0)
@@ -1604,10 +1828,32 @@ class PripyatDefenseRuntime:
                     vz=165.0,
                     sc0=4.8 * scale_mul,
                     sc1=12.8 * scale_mul,
-                    dur=3.0,
+                    dur=(2.4 if smoke_tier == 1 else 3.2),
                     is_dust=True,
                     cam_l=cam_l,
                 )
+            if smoke_tier >= 2:
+                n_cols = 1 if smoke_tier == 2 else 2
+                max_smk = 22 if smoke_tier == 2 else 24
+                for idx_c in range(n_cols):
+                    if len(de.active_smokes) >= max_smk:
+                        old_s = de.active_smokes.pop(0)
+                        if old_s.get("act"):
+                            de._hide(old_s["act"])
+                    ang_c = float(self.rng.uniform(0.0, 2.0 * math.pi))
+                    de._spawn_smoke_puff(
+                        x=ix + math.cos(ang_c) * (120.0 + 160.0 * idx_c),
+                        y=iy + math.sin(ang_c) * (120.0 + 160.0 * idx_c),
+                        z=max(float(fl_z) + 230.0, iz + 140.0),
+                        vx=wvx * 0.16 + math.cos(ang_c) * 90.0,
+                        vy=wvy * 0.16 + math.sin(ang_c) * 90.0,
+                        vz=(230.0 if smoke_tier == 2 else 275.0),
+                        sc0=(6.8 if smoke_tier == 2 else 8.2) * scale_mul,
+                        sc1=(21.0 if smoke_tier == 2 else 27.5) * scale_mul,
+                        dur=(10.5 if smoke_tier == 2 else 16.5),
+                        is_dust=False,
+                        cam_l=cam_l,
+                    )
             for _ in range(n_shards):
                 if len(de.active_shards) >= 28:
                     old_sh = de.active_shards.pop(0)
@@ -1632,6 +1878,37 @@ class PripyatDefenseRuntime:
                     "rx": float(self.rng.uniform(0, 360)), "ry": float(self.rng.uniform(0, 360)), "rz": float(self.rng.uniform(0, 360)),
                     "vrx": float(self.rng.uniform(-420, 420)), "vry": float(self.rng.uniform(-420, 420)), "vrz": float(self.rng.uniform(-420, 420)),
                     "bounces": 0, "age": 0.0,
+                })
+
+        if smoke_tier >= 2 and getattr(self, "pool_arty_lingering_smoke", None):
+            min_sep_sq = 650.0 * 650.0
+            too_close = False
+            for it_l in self.active_lingering_smokes:
+                if (it_l["x"] - ix) ** 2 + (it_l["y"] - iy) ** 2 < min_sep_sq:
+                    it_l["rem"] = max(it_l["rem"], 12.0 if smoke_tier == 2 else 24.0)
+                    too_close = True
+                    break
+            if not too_close:
+                em_l = self.pool_arty_lingering_smoke[self.c_arty_lingering_smoke % len(self.pool_arty_lingering_smoke)]
+                self.c_arty_lingering_smoke += 1
+                self.active_lingering_smokes = [it_l for it_l in self.active_lingering_smokes if it_l["em"] != em_l]
+                em_l.set_actor_hidden_in_game(False)
+                em_l.set_actor_location(unreal.Vector(ix, iy, max(float(fl_z) + 25.0, iz)), False, True)
+                sc_xy = 1.30 if smoke_tier == 2 else 2.05
+                sc_z = 1.45 if smoke_tier == 2 else 2.30
+                em_l.set_actor_scale3d(unreal.Vector(sc_xy, sc_xy, sc_z))
+                try:
+                    psc_l = em_l.particle_system_component
+                    if psc_l:
+                        psc_l.deactivate_system()
+                        psc_l.activate(True)
+                except Exception:
+                    pass
+                self.active_lingering_smokes.append({
+                    "em": em_l,
+                    "x": ix,
+                    "y": iy,
+                    "rem": 12.0 if smoke_tier == 2 else 24.0,
                 })
 
     def _tick_artillery_he_explosions(self, dt: float) -> None:
@@ -1686,7 +1963,8 @@ class PripyatDefenseRuntime:
                 frame = min(63.0, f0 + (63.0 - f0) * (prog ** fp))
                 f_pk = float(it.get("flash_peak", 4.2))
                 flash = f_pk * (max(0.0, 1.0 - prog / 0.22) ** 2.0) + 0.22
-                alpha = 0.96 if prog < 0.72 else max(0.0, 0.96 * (1.0 - (prog - 0.72) / 0.28))
+                a_pk = float(it.get("alpha_peak", 0.96))
+                alpha = a_pk if prog < 0.72 else max(0.0, a_pk * (1.0 - (prog - 0.72) / 0.28))
 
                 rot = de._face_camera_rot(it["x"], it["y"], it["z"], cam_l, it["roll"]) if de else unreal.Rotator(it["roll"], 0.0, 0.0)
                 act = it["act"]
@@ -2893,6 +3171,13 @@ class PripyatDefenseRuntime:
             "order": ord_dict,
             "rl_episodes": self.general_ai.episode_count,
             "rl_last_reward": round(self.general_ai.last_reward, 2),
+            "artillery_atmo": {
+                "crimson_alpha": round(float(getattr(self, "_crimson_alpha", 0.0)), 3),
+                "barrage_fog_alpha": round(float(getattr(self, "_barrage_fog_alpha", 0.0)), 3),
+                "active_lingering_smokes": len(getattr(self, "active_lingering_smokes", [])),
+                "last_salvo_shells": int(getattr(self, "_last_salvo_shells", 0)),
+                "skydome_mid_ok": bool(getattr(self, "skydome_mid", None) is not None),
+            },
             "log": self.hud_log[-5:],
         }
         if include_static:
@@ -2988,6 +3273,7 @@ class PripyatDefenseRuntime:
             self.kill_feed.tick(dt)
         self._prewarm_shaders_step()
         self._tick_tod(dt)
+        self._tick_barrage_atmosphere(dt)
         if not self.sandbox_p6_mode:
             self._tick_general_orbit(dt)
 

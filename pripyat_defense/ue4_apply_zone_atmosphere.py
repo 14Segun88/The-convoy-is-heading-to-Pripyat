@@ -97,15 +97,24 @@ def _build_zone_skydome_mat():
     c_frac = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -620, 140)
     c_frac.set_editor_property("r", 0.85)
 
-    desat = mel.create_material_expression(m, unreal.MaterialExpressionDesaturation, -360, -20)
-    mel.connect_material_expressions(ts, "RGB", desat, "Input")
-    mel.connect_material_expressions(c_frac, "", desat, "Fraction")
+    lum_w = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -620, 60)
+    lum_w.set_editor_property("constant", unreal.LinearColor(0.30, 0.59, 0.11, 1.0))
 
-    c_tint = mel.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -360, 160)
-    c_tint.set_editor_property("constant", unreal.LinearColor(0.68, 0.70, 0.67, 1.0))
+    dot = mel.create_material_expression(m, unreal.MaterialExpressionDotProduct, -460, 0)
+    mel.connect_material_expressions(ts, "RGB", dot, "A")
+    mel.connect_material_expressions(lum_w, "", dot, "B")
+
+    lerp = mel.create_material_expression(m, unreal.MaterialExpressionLinearInterpolate, -300, -10)
+    mel.connect_material_expressions(ts, "RGB", lerp, "A")
+    mel.connect_material_expressions(dot, "", lerp, "B")
+    mel.connect_material_expressions(c_frac, "", lerp, "Alpha")
+
+    c_tint = mel.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -360, 160)
+    c_tint.set_editor_property("parameter_name", "SkyTint")
+    c_tint.set_editor_property("default_value", unreal.LinearColor(0.68, 0.70, 0.67, 1.0))
 
     mul = mel.create_material_expression(m, unreal.MaterialExpressionMultiply, -140, 20)
-    mel.connect_material_expressions(desat, "", mul, "A")
+    mel.connect_material_expressions(lerp, "", mul, "A")
     mel.connect_material_expressions(c_tint, "", mul, "B")
     mel.connect_material_property(mul, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 

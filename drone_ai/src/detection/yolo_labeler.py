@@ -22,6 +22,25 @@ CLASS_COLORS_BGR: Dict[int, Tuple[int, int, int]] = {
     8: (55, 55, 255),    # district_p6 (bright red)
 }
 
+_SEMANTIC_COLORS_BGR: Dict[str, Tuple[int, int, int]] = {
+    "highrise_9": (40, 40, 245),     # red
+    "wide_building": (0, 220, 255),  # yellow
+    "key_building": (245, 195, 25),  # blue
+    "window": (50, 220, 65),         # green
+    "room": (15, 145, 255),          # orange
+    "staircase": (240, 80, 245),     # magenta
+    "entrance": (255, 235, 120),     # light cyan
+}
+
+
+def get_class_color_bgr(cls_id: int, cls_name: str = "") -> Tuple[int, int, int]:
+    """Resolve BGR color by semantic class name first, then numeric index fallback."""
+    key = cls_name.strip().lower()
+    if key in _SEMANTIC_COLORS_BGR:
+        return _SEMANTIC_COLORS_BGR[key]
+    return CLASS_COLORS_BGR.get(int(cls_id), (200, 200, 200))
+
+
 _IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
 _BoxPixel = Tuple[int, float, float, float, float]
 
@@ -244,7 +263,7 @@ def render_labeler_frame(
 
     cls_idx = max(0, min(len(classes) - 1, int(active_class_id))) if classes else 0
     cls_name = classes[cls_idx] if classes else f"cls_{cls_idx}"
-    active_color = CLASS_COLORS_BGR.get(cls_idx, (0, 220, 255))
+    active_color = get_class_color_bgr(cls_idx, cls_name)
 
     status_tag = " [EMPTY-OK]" if (has_empty_marker and not boxes) else ""
     line1 = (
@@ -262,8 +281,8 @@ def render_labeler_frame(
         x2 = int(round(_clamp(max(raw_x1, raw_x2), 0.0, float(img_w - 1))))
         y1 = int(round(_clamp(min(raw_y1, raw_y2), 0.0, float(img_h - 1)))) + HEADER_H
         y2 = int(round(_clamp(max(raw_y1, raw_y2), 0.0, float(img_h - 1)))) + HEADER_H
-        color = CLASS_COLORS_BGR.get(int(cls_id), (200, 200, 200))
         label = classes[cls_id] if 0 <= int(cls_id) < len(classes) else str(cls_id)
+        color = get_class_color_bgr(int(cls_id), label)
         cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 2)
         ty = max(HEADER_H + 14, y1 - 4)
         cv2.putText(canvas, label, (x1, ty), cv2.FONT_HERSHEY_SIMPLEX, 0.48, color, 1, cv2.LINE_AA)

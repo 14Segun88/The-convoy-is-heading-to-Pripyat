@@ -1,0 +1,22 @@
+{
+  "policy_loaded": true,
+  "paused_personnel": 36,
+  "total_fpv_launched": 75,
+  "standard_fpv_kills": 9,
+  "hunters_launched": 12,
+  "hunters_resolved": 11,
+  "hunters_timed_out": 1,
+  "hits_on_player": 8,
+  "shot_by_player": 1,
+  "lost_to_bot_aa": 2,
+  "player_engagement_pct": 81.82,
+  "engagement_of_launched_pct": 75.00,
+  "stair_transitions": 43,
+  "rooms_checked": 38,
+  "indoor_entries": 6,
+  "visual_locks": 9,
+  "avg_fps": 117.62,
+  "timed_out_details": [{"wave":3,"slot":0,"bkey":"res_70","nav":4,"in":true,"fl":5,"goal_fl":2,"sw":1,"dist_m":10.5,"pos":[-15775,14874,1143],"wp":[-15818,15205,1095]}],
+  "shot_1": "D:/drone_ai_demos/hunter_ppo_ue4_01_indoor_stairs.png",
+  "shot_2": "D:/drone_ai_demos/hunter_ppo_ue4_02_terminal_engage.png"
+}

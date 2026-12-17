@@ -1,0 +1,7 @@
+highrise_9
+wide_building
+key_building
+window
+room
+staircase
+entrance

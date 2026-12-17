@@ -268,19 +268,19 @@ class ReconArtilleryFireControl:
         obs_mult = self.observation_uncertainty_mult(zoom, slant_range_m, pitch_deg)
 
         if stage == 0:
-            n_shells = 1
+            n_shells = 2
             self.bias_along_m = self.rng.gauss(0.0, 5.4) * obs_mult
             self.bias_cross_m = self.rng.gauss(0.0, 3.2) * obs_mult
             sig_a = 3.2 * obs_mult
             sig_c = 2.0 * obs_mult
         elif stage == 1:
-            n_shells = 3
+            n_shells = 6
             self.bias_along_m = self.bias_along_m * 0.24 + self.rng.gauss(0.0, 1.7) * obs_mult
             self.bias_cross_m = self.bias_cross_m * 0.24 + self.rng.gauss(0.0, 1.1) * obs_mult
             sig_a = 3.4 * math.sqrt(obs_mult)
             sig_c = 2.2 * math.sqrt(obs_mult)
         else:
-            n_shells = 4
+            n_shells = 10
             self.bias_along_m = self.bias_along_m * 0.22 + self.rng.gauss(0.0, 0.95) * math.sqrt(obs_mult)
             self.bias_cross_m = self.bias_cross_m * 0.22 + self.rng.gauss(0.0, 0.65) * math.sqrt(obs_mult)
             sig_a = 2.5 * (0.85 + 0.15 * obs_mult)
@@ -324,23 +324,22 @@ class ReconArtilleryFireControl:
         stage = self.predict_next_stage(aim_xy_cm=(cx_cm, cy_cm), sim_time_s=now_s)
         obs_mult = self.observation_uncertainty_mult(zoom, slant_range_m, pitch_deg)
         if drone_assisted:
-            stage = max(1, stage)
             obs_mult = max(0.36, obs_mult * 0.78)
 
         if stage == 0:
-            n_shells = 2 if k_pts == 1 else min(6, k_pts)
+            n_shells = 2
             self.bias_along_m = self.rng.gauss(0.0, 5.0) * obs_mult
             self.bias_cross_m = self.rng.gauss(0.0, 3.0) * obs_mult
             sig_a = 3.1 * obs_mult
             sig_c = 1.9 * obs_mult
         elif stage == 1:
-            n_shells = max(7, min(11, k_pts + 4)) if drone_assisted else max(5, min(10, k_pts + max(2, k_pts // 2)))
+            n_shells = max(5, min(10, k_pts + 3)) if drone_assisted else max(5, min(10, k_pts + max(2, k_pts // 2)))
             self.bias_along_m = self.bias_along_m * 0.22 + self.rng.gauss(0.0, 1.4) * obs_mult
             self.bias_cross_m = self.bias_cross_m * 0.22 + self.rng.gauss(0.0, 0.95) * obs_mult
             sig_a = 2.8 * math.sqrt(obs_mult)
             sig_c = 1.8 * math.sqrt(obs_mult)
         else:
-            n_shells = max(8, min(12, 2 * k_pts + 2)) if drone_assisted else max(7, min(12, 2 * k_pts))
+            n_shells = max(7, min(12, 2 * k_pts + 2)) if drone_assisted else max(7, min(12, 2 * k_pts))
             self.bias_along_m = self.bias_along_m * 0.20 + self.rng.gauss(0.0, 0.85) * math.sqrt(obs_mult)
             self.bias_cross_m = self.bias_cross_m * 0.20 + self.rng.gauss(0.0, 0.60) * math.sqrt(obs_mult)
             sig_a = 2.1 * (0.85 + 0.15 * obs_mult)
@@ -699,6 +698,8 @@ class ReconArtilleryFireControl:
             self.active_shells.append({
                 "mission_id": mid,
                 "is_enemy_bot": bool(is_enemy_bot),
+                "salvo_shells": int(salvo["n_shells"]),
+                "salvo_stage": int(salvo["stage"]),
                 "idx": idx_s,
                 "tgt_aim_xyz": (ax, ay, az),
                 "fire_delay": delay_acc,
@@ -717,7 +718,7 @@ class ReconArtilleryFireControl:
                 "act": sh_act,
             })
 
-        self.cooldown_t = self.COOLDOWN_S
+        self.cooldown_t = 3.0 if int(salvo["stage"]) == 0 else self.COOLDOWN_S
         self._play_sfx("recon_mark")
         self.last_status_ok = True
         msg_ru = (
@@ -1101,10 +1102,17 @@ class ReconArtilleryFireControl:
                 and (not act_nm.startswith("Pripyat_Grass_"))
             )
             is_bldg_hit = bool(is_bldg_act or (abs(nz) < 0.55) or (iz > fl_z + 220.0))
+            salvo_shells = int(sh.get("salvo_shells", 2))
 
             if hasattr(self.rt, "spawn_artillery_he_explosion"):
                 try:
-                    self.rt.spawn_artillery_he_explosion((ix, iy, iz), (nx, ny, nz), fl_z, is_bldg_hit=is_bldg_hit)
+                    self.rt.spawn_artillery_he_explosion(
+                        (ix, iy, iz),
+                        (nx, ny, nz),
+                        fl_z,
+                        is_bldg_hit=is_bldg_hit,
+                        salvo_shells=salvo_shells,
+                    )
                 except Exception:
                     pass
             else:
@@ -1117,6 +1125,19 @@ class ReconArtilleryFireControl:
                         self.rt.destr_eng.spawn_detonation_vfx((ix, iy, iz), fl_z, scale_mul=1.05, emit_rising_plume=False)
                     except Exception:
                         pass
+
+            if hasattr(self.rt, "register_artillery_shell_impact"):
+                try:
+                    self.rt.register_artillery_shell_impact((ix, iy, iz), salvo_shells)
+                except Exception:
+                    pass
+
+            fps_shk = getattr(self.rt, "fps_player", None) if self.rt else (getattr(self.drone, "fps", None) if self.drone else None)
+            if fps_shk is not None and hasattr(fps_shk, "trigger_artillery_blast_shake"):
+                try:
+                    fps_shk.trigger_artillery_blast_shake((ix, iy, iz), n_shells=salvo_shells, is_bldg_hit=is_bldg_hit)
+                except Exception:
+                    pass
 
             if is_bldg_hit and getattr(self.rt, "arch_breach", None):
                 try:

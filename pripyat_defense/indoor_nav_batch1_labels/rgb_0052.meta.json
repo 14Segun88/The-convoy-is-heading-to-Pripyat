@@ -1,0 +1,12 @@
+{
+  "image": "rgb_0052.png",
+  "building_key": "res_93",
+  "building_title_ru": "Дом №2 (высотка 16 эт.)",
+  "building_class": "highrise_9",
+  "floor_index": 3,
+  "indoors": true,
+  "free_fly": true,
+  "fov_deg": 100.00,
+  "cam_loc_cm": [-22828.42, 31619.36, 502.23],
+  "cam_rot_deg": [-5.35, -88.81, 0.00]
+}

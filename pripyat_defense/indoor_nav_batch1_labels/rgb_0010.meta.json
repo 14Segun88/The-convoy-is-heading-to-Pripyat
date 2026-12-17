@@ -1,0 +1,12 @@
+{
+  "image": "rgb_0010.png",
+  "building_key": "",
+  "building_title_ru": "Улица / двор Р6",
+  "building_class": "street",
+  "floor_index": 0,
+  "indoors": false,
+  "free_fly": false,
+  "fov_deg": 86.00,
+  "cam_loc_cm": [-19582.87, 30460.98, 130.10],
+  "cam_rot_deg": [19.15, -102.62, 0.00]
+}

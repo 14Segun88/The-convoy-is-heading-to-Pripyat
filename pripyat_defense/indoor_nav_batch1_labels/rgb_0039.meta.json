@@ -1,0 +1,12 @@
+{
+  "image": "rgb_0039.png",
+  "building_key": "res_70",
+  "building_title_ru": "Дом №6 (широкий корпус)",
+  "building_class": "wide_building",
+  "floor_index": 8,
+  "indoors": true,
+  "free_fly": true,
+  "fov_deg": 100.00,
+  "cam_loc_cm": [-15625.75, 13894.17, 2140.66],
+  "cam_rot_deg": [10.38, 94.00, 0.00]
+}

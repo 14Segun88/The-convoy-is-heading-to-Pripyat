@@ -1,0 +1,28 @@
+{
+  "final": true,
+  "sim_time_s": 3.6,
+  "avg_fps": 76.80,
+  "live_fps": 123.15,
+  "live_frame_ms": 8.12,
+  "five_min_result": {"soldiers_alive": 72, "aa_alive": 38, "destroyed_pct": 0.0, "target_80pct_met": false},
+  "summary": {
+    "soldiers_alive": 72,
+    "aa_alive": 38,
+    "stugna_alive": 12,
+    "destroyed_pct": 0.0,
+    "six_apt_breaches": 0,
+    "collapsed_sections": 0,
+    "arty_impacts": 0,
+    "mothership_ppo": {"loaded": true, "times_shot_down": 0, "arty_strikes_called": 0, "fpv_salvos_launched": 0, "fpv_drones_launched": 0, "fpv_kills": 0, "fpv_lost_to_aa": 0, "retreat_stealth_s": 0.0, "player_spotted_times": 0, "player_visible_s": 0.0},
+    "air_defense": {"flares_launched": 0, "aa_shots_fired": 0, "aa_reloads_completed": 0, "aa_hits_on_mothership": 0, "aa_hits_on_fpv": 0, "pickup_relocations": 0},
+    "infantry_alife": {"ak_shots_fired": 0, "alife_relocations": 0, "alife_patrol_moves": 0},
+    "player": {"total_kills": 0, "fpv_kills": 0, "mothership_kills": 0, "spotted_by_mothership_times": 0, "visible_to_mothership_s": 0.0, "hunter_fpv_quota": 3, "hunter_fpv_launched": 0, "hunter_fpv_building_searches": 0, "hunter_fpv_indoor_entries": 0, "hunter_fpv_visual_locks": 0, "hunter_fpv_hits_on_player": 0}
+  },
+  "per_second": [
+    {"sec": 1, "fps": 58.2, "frame_ms": 17.17, "game_ms": 9.95, "crimson": 0.00, "fog": 0.00, "alive": 110},
+    {"sec": 2, "fps": 58.8, "frame_ms": 17.02, "game_ms": 8.19, "crimson": 0.00, "fog": 0.00, "alive": 110},
+    {"sec": 3, "fps": 113.4, "frame_ms": 8.82, "game_ms": 4.43, "crimson": 0.00, "fog": 0.00, "alive": 110}
+  ],
+  "kill_feed_events": [
+  ]
+}

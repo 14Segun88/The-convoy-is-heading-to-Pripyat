@@ -51,11 +51,14 @@ godot_sim/blender_assets/osm_cache/*
 _rollback_archive_*/
 _backup_before_*/
 *.mp4
-pripyat_defense/cc0_src_quaternius/downloads/
-pripyat_defense/cc0_src_quaternius/unpacked/
+pripyat_defense/cc0_src_quaternius/
 pripyat_defense/megascans_src/
 pripyat_defense/weights/live_feeds/
 
-# Keep lightweight PPO / RL checkpoints in pripyat_defense/weights/
+# Keep lightweight PPO / RL checkpoints & indoor labels in repo
+!ue4_cpp_source/
+!configs/*.json
 !pripyat_defense/weights/
 !pripyat_defense/weights/*.pt
+!pripyat_defense/weights/*.json
+!pripyat_defense/indoor_nav_batch1_labels/

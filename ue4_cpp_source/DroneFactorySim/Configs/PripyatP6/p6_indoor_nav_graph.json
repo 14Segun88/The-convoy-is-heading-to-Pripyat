@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "source_frames": 61,
+  "floor_height_cm": 300.0,
+  "floor_eye_offset_cm": 145.0,
+  "archetypes": {
+    "wide_building": {
+      "num_stairwells": 2,
+      "stairwell_x_norm": [
+        -0.434,
+        0.558
+      ],
+      "landing_y_norm": 0.70,
+      "inter_landing_y_norm": -0.70,
+      "doorway_dx_cm": [
+        -265.0,
+        265.0
+      ],
+      "room_depth_dx_cm": [
+        -520.0,
+        520.0
+      ],
+      "doorway_dy_cm": 0.0,
+      "typical_floors": 9,
+      "exterior_entrance_y_sign": 1.0
+    },
+    "highrise_9": {
+      "num_stairwells": 1,
+      "stairwell_x_norm": [
+        0.0
+      ],
+      "landing_y_norm": 0.286,
+      "inter_landing_y_norm": -0.184,
+      "doorway_dx_cm": [
+        -440.0,
+        440.0
+      ],
+      "room_depth_dx_cm": [
+        -700.0,
+        700.0
+      ],
+      "doorway_dy_cm": -145.0,
+      "typical_floors": 16,
+      "exterior_entrance_y_sign": 1.0
+    },
+    "key_building": {
+      "num_stairwells": 0,
+      "stairwell_x_norm": [
+        0.0
+      ],
+      "landing_y_norm": 0.0,
+      "inter_landing_y_norm": 0.0,
+      "doorway_dx_cm": [
+        -420.0,
+        420.0
+      ],
+      "room_depth_dx_cm": [
+        -750.0,
+        750.0
+      ],
+      "doorway_dy_cm": 0.0,
+      "typical_floors": 2,
+      "exterior_entrance_y_sign": 1.0
+    }
+  }
+}

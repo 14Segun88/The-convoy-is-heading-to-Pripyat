@@ -1,0 +1,30 @@
+{
+  "final": true,
+  "sim_time_s": 5.7,
+  "avg_fps": 78.29,
+  "live_fps": 123.86,
+  "live_frame_ms": 8.07,
+  "five_min_result": {"soldiers_alive": 72, "aa_alive": 38, "destroyed_pct": 0.0, "target_80pct_met": false},
+  "summary": {
+    "soldiers_alive": 72,
+    "aa_alive": 38,
+    "stugna_alive": 12,
+    "destroyed_pct": 0.0,
+    "six_apt_breaches": 0,
+    "collapsed_sections": 0,
+    "arty_impacts": 0,
+    "mothership_ppo": {"loaded": true, "times_shot_down": 0, "arty_strikes_called": 1, "fpv_salvos_launched": 0, "fpv_drones_launched": 0, "fpv_kills": 0, "fpv_lost_to_aa": 0, "retreat_stealth_s": 0.0},
+    "air_defense": {"flares_launched": 1, "aa_shots_fired": 0, "aa_reloads_completed": 0, "aa_hits_on_mothership": 0, "aa_hits_on_fpv": 0, "pickup_relocations": 0},
+    "infantry_alife": {"ak_shots_fired": 51, "alife_relocations": 0, "alife_patrol_moves": 0},
+    "player": {"total_kills": 0, "fpv_kills": 0, "mothership_kills": 0}
+  },
+  "per_second": [
+    {"sec": 1, "fps": 34.9, "frame_ms": 28.67, "game_ms": 13.59, "crimson": 0.00, "fog": 0.00, "alive": 110},
+    {"sec": 2, "fps": 45.6, "frame_ms": 21.94, "game_ms": 8.88, "crimson": 0.00, "fog": 0.00, "alive": 110},
+    {"sec": 3, "fps": 61.9, "frame_ms": 16.14, "game_ms": 6.27, "crimson": 0.00, "fog": 0.00, "alive": 110},
+    {"sec": 4, "fps": 118.1, "frame_ms": 8.47, "game_ms": 5.16, "crimson": 0.00, "fog": 0.00, "alive": 110},
+    {"sec": 5, "fps": 130.9, "frame_ms": 7.64, "game_ms": 3.84, "crimson": 0.00, "fog": 0.00, "alive": 110}
+  ],
+  "kill_feed_events": [
+  ]
+}

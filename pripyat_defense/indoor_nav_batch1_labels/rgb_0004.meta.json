@@ -1,0 +1,12 @@
+{
+  "image": "rgb_0004.png",
+  "building_key": "res_78",
+  "building_title_ru": "Дом №7 (широкий корпус)",
+  "building_class": "wide_building",
+  "floor_index": 1,
+  "indoors": false,
+  "free_fly": false,
+  "fov_deg": 86.00,
+  "cam_loc_cm": [-12365.11, 22411.57, 125.66],
+  "cam_rot_deg": [-0.89, 71.22, -0.00]
+}

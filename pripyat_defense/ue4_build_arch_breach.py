@@ -437,7 +437,12 @@ def _build_artillery_flipbook_material():
     _ensure_dir(vfx_tex_pkg)
 
     imported_tex = {}
-    for tex_nm in ("T_Arty_HE_Flipbook_A", "T_Arty_HE_Flipbook_B"):
+    for tex_nm in (
+        "T_Arty_HE_Flipbook_A",
+        "T_Arty_HE_Flipbook_B",
+        "T_Arty_HE_Flipbook_C",
+        "T_Arty_HE_Flipbook_D_Smoke",
+    ):
         fpath = f"{vfx_tex_dir}/{tex_nm}.png"
         if not os.path.exists(fpath):
             raise RuntimeError(f"Missing artillery flipbook texture: {fpath}. Run fetch_open_artillery_vfx.py first.")

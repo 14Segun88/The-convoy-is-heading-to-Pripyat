@@ -699,7 +699,7 @@ class MothershipBotAI:
 
         if res.get("ok"):
             self.arty_strikes_called += 1
-            self.next_arty_t = self.sim_time + 6.0
+            self.next_arty_t = self.sim_time + (3.2 if int(res.get("stage", 1)) == 0 else 5.8)
             self.last_alert_ru = "⚠ БПЛА-МАТКА PPO НАВЕЛА АРТИЛЛЕРИЮ Д-30!"
             self.last_alert_until = self.sim_time + 4.5
             if self.fps:

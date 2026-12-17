@@ -1,0 +1,12 @@
+{
+  "image": "rgb_0011.png",
+  "building_key": "res_85",
+  "building_title_ru": "Дом №4 (широкий корпус)",
+  "building_class": "wide_building",
+  "floor_index": 0,
+  "indoors": false,
+  "free_fly": false,
+  "fov_deg": 86.00,
+  "cam_loc_cm": [-26582.50, 25159.88, 114.20],
+  "cam_rot_deg": [43.73, 21.58, 0.00]
+}

@@ -1,0 +1,58 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "D:/AirSim_UE4/EpicGames/UE_4.27",
+  "Category": "Simulation",
+  "Description": "Photorealistic Industrial & Maritime FPV Drone Sandbox (AirSim + Python Editor)",
+  "Modules": [
+    {
+      "Name": "Blocks",
+      "Type": "Runtime",
+      "LoadingPhase": "Default",
+      "AdditionalDependencies": [
+        "AirSim"
+      ]
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "AirSim",
+      "Enabled": true
+    },
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
+    },
+    {
+      "Name": "EditorScriptingUtilities",
+      "Enabled": true
+    },
+    {
+      "Name": "SteamVR",
+      "Enabled": false
+    },
+    {
+      "Name": "OculusVR",
+      "Enabled": false
+    },
+    {
+      "Name": "HDRIBackdrop",
+      "Enabled": true
+    },
+    {
+      "Name": "ApexDestruction",
+      "Enabled": true
+    },
+    {
+      "Name": "Water",
+      "Enabled": false
+    },
+    {
+      "Name": "SunPosition",
+      "Enabled": true
+    },
+    {
+      "Name": "LightPropagationVolume",
+      "Enabled": false
+    }
+  ]
+}

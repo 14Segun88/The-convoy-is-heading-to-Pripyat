@@ -1,0 +1,12 @@
+{
+  "image": "rgb_0002.png",
+  "building_key": "univermag",
+  "building_title_ru": "Универмаг (ключ.)",
+  "building_class": "key_building",
+  "floor_index": 1,
+  "indoors": false,
+  "free_fly": false,
+  "fov_deg": 86.00,
+  "cam_loc_cm": [-7674.77, 24973.57, 125.10],
+  "cam_rot_deg": [6.04, -178.76, 0.00]
+}
