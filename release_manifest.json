@@ -1,0 +1,44 @@
+{
+  "repo": "14Segun88/The-convoy-is-heading-to-Pripyat",
+  "branch": "v0.3-cpp-hunter-ppo-native",
+  "release_tag": "v0.3-cpp-hunter-ppo-native",
+  "release_id": 486002632,
+  "release_html_url": "https://github.com/14Segun88/The-convoy-is-heading-to-Pripyat/releases/tag/v0.3-cpp-hunter-ppo-native",
+  "assets": [
+    {
+      "name": "PripyatP6_WindowsNoEditor_v0.3.zip",
+      "size": 920819656,
+      "sha256": "d9733a56432de853d535e468fa21c436ed5d209c0269ae46d6764af6c50242f6",
+      "url": "https://github.com/14Segun88/The-convoy-is-heading-to-Pripyat/releases/download/v0.3-cpp-hunter-ppo-native/PripyatP6_WindowsNoEditor_v0.3.zip",
+      "file_count": 102
+    },
+    {
+      "name": "PripyatP6_UE4_Content_Core_v0.3.zip",
+      "size": 1159934440,
+      "sha256": "002683446242503bb64c913d531939668b6d53fe4522b0cdde0a41b0cc84b05b",
+      "url": "https://github.com/14Segun88/The-convoy-is-heading-to-Pripyat/releases/download/v0.3-cpp-hunter-ppo-native/PripyatP6_UE4_Content_Core_v0.3.zip",
+      "file_count": 721
+    },
+    {
+      "name": "PripyatP6_UE4_Content_Pripyat2009_v0.3.zip",
+      "size": 1451702943,
+      "sha256": "20f4e0ed842fba553b9378611279578dc3399cdc10a6132e5349602e6572a9d7",
+      "url": "https://github.com/14Segun88/The-convoy-is-heading-to-Pripyat/releases/download/v0.3-cpp-hunter-ppo-native/PripyatP6_UE4_Content_Pripyat2009_v0.3.zip",
+      "file_count": 2190
+    },
+    {
+      "name": "PripyatP6_UE4_Plugin_AirSim_v0.3.zip",
+      "size": 157784091,
+      "sha256": "fda8b287c6f925818c3573ff7fccec65187d0dc1cf29a963bef6e126aa54e090",
+      "url": "https://github.com/14Segun88/The-convoy-is-heading-to-Pripyat/releases/download/v0.3-cpp-hunter-ppo-native/PripyatP6_UE4_Plugin_AirSim_v0.3.zip",
+      "file_count": 1452
+    },
+    {
+      "name": "PripyatP6_Models_And_IndoorDataset_v0.3.zip",
+      "size": 222142715,
+      "sha256": "b0028a3b6fc16a7e47c63499f1f1197a56ca03bbeebb40623f9295a6a7cce5ef",
+      "url": "https://github.com/14Segun88/The-convoy-is-heading-to-Pripyat/releases/download/v0.3-cpp-hunter-ppo-native/PripyatP6_Models_And_IndoorDataset_v0.3.zip",
+      "file_count": 678
+    }
+  ]
+}
